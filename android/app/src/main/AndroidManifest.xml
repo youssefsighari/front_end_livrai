@@ -2,7 +2,19 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
-<uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <queries>
+    <intent>
+      <action android:name="android.intent.action.VIEW" />
+      <data android:scheme="https" android:host="www.sandbox.paypal.com" />
+    </intent>
+    <!-- possible aussi pour www.paypal.com en prod -->
+    <intent>
+      <action android:name="android.intent.action.VIEW" />
+      <data android:scheme="https" android:host="www.paypal.com" />
+    </intent>
+    </queries>
 
 
     <application
@@ -19,6 +31,17 @@
         android:launchMode="singleTask"
         android:windowSoftInputMode="adjustResize"
         android:exported="true">
+        <intent-filter android:autoVerify="true">
+  <action android:name="android.intent.action.VIEW" />
+
+  <category android:name="android.intent.category.DEFAULT" />
+  <category android:name="android.intent.category.BROWSABLE" />
+
+  <!-- votre schéma custom pour PayPal return_url / cancel_url -->
+  <data android:scheme="myapp" android:host="success" />
+  <data android:scheme="myapp" android:host="cancel" />
+</intent-filter>
+
         <intent-filter>
             <action android:name="android.intent.action.MAIN" />
             <category android:name="android.intent.category.LAUNCHER" />
@@ -28,6 +51,12 @@
       <meta-data
     android:name="com.google.android.geo.API_KEY"
     android:value="AIzaSyDzWavfORKMrx-wTayvO86muVXU5G7EIrI"/>
+
+    <activity android:name="com.facebook.react.devsupport.DevSettingsActivity" />
+  <activity
+    android:name="com.google.android.gms.auth.api.signin.internal.SignInHubActivity"
+    android:exported="false"
+    android:excludeFromRecents="true" />
 
     </application>
 </manifest>
