@@ -35,37 +35,52 @@ export default function LoginScreen() {
   };
 
   const handleLogin = async () => {
-    if (!phone || !password) {
-      return Alert.alert('Erreur', 'Veuillez remplir tous les champs');
-    }
-    setLoading(true);
-    try {
-      const resp = await fetch('http://172.20.10.3:5000/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone, password }),
+  if (!phone || !password) {
+    return Alert.alert('Erreur', 'Veuillez remplir tous les champs');
+  }
+  setLoading(true);
+  try {
+    // 1) Appel à l’API login
+    const resp = await fetch('http://192.168.1.32:5000/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ phone, password }),
+    });
+    const data = await resp.json();
 
-      });
-      const data = await resp.json();
-      if (!resp.ok) {
-        return Alert.alert('Erreur', data.message || 'Échec de connexion');
-      }
-      const { id: userId, role } = data.user;
-      await AsyncStorage.setItem('user_id', userId.toString());
-      await AsyncStorage.setItem('role', role);
-      navigation.replace('MainTabs');
-    } catch (err) {
-      console.error(err);
-      Alert.alert('Erreur', "Impossible de se connecter au serveur");
-    } finally {
-      setLoading(false);
+    // 2) Si échec, on affiche l’erreur
+    if (!resp.ok) {
+      return Alert.alert('Erreur', data.message || 'Échec de connexion');
     }
-  };
+
+    // 3) On récupère le token et l’utilisateur
+    const { token, user } = data;
+
+    // 4) On stocke le token, l’ID et le rôle pour MainTabs
+    await AsyncStorage.setItem('token', token);
+    await AsyncStorage.setItem('user_id', user.id.toString());
+    await AsyncStorage.setItem('role', user.role);
+    await AsyncStorage.setItem('username', user.username);
+    await AsyncStorage.setItem('phone',    user.phone);
+
+
+    
+
+
+    // 5) On remplace la stack par MainTabs, qui lira le rôle
+    navigation.replace('MainTabs');
+  } catch (err) {
+    console.error(err);
+    Alert.alert('Erreur', "Impossible de se connecter au serveur");
+  } finally {
+    setLoading(false);
+  }
+};
+
 
   return (
     <View style={styles.container}>
       <Text style={styles.brandTitle}>Handshake</Text>
-
       <View style={styles.headerContainer}>
         <Text style={styles.title}>Login</Text>
         <Text style={styles.subtitle}>Login to continue using this app</Text>
@@ -121,13 +136,13 @@ export default function LoginScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Forgot password */}
-      <TouchableOpacity style={styles.forgotPassword} 
-     onPress={() => navigation.navigate('ForgotPassword')}>
+      <TouchableOpacity
+        style={styles.forgotPassword}
+        onPress={() => navigation.navigate('ForgotPassword')}
+      >
         <Text style={styles.forgotText}>Forgot password ?</Text>
       </TouchableOpacity>
 
-      {/* Login button */}
       <TouchableOpacity
         style={styles.loginButton}
         onPress={handleLogin}
@@ -138,22 +153,18 @@ export default function LoginScreen() {
         </Text>
       </TouchableOpacity>
 
-      {/* Or login with */}
       <View style={styles.dividerContainer}>
         <View style={styles.line} />
         <Text style={styles.dividerText}>Or login with</Text>
         <View style={styles.line} />
       </View>
 
-      {/* Social icons */}
       <View style={styles.socialContainer}>
         <TouchableOpacity style={styles.socialButton}>
           <Ionicons name="mail-outline" size={24} color="#2563EB" />
         </TouchableOpacity>
-
       </View>
 
-      {/* Register link */}
       <View style={styles.registerContainer}>
         <Text style={styles.registerText}>Don’t have an account ? </Text>
         <TouchableOpacity onPress={() => navigation.navigate('ChooseRole')}>
@@ -161,7 +172,6 @@ export default function LoginScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Footer text */}
       <Text style={styles.footerText}>
         By continuing, you accept the User agreement and Privacy Policy
       </Text>
@@ -170,6 +180,7 @@ export default function LoginScreen() {
 }
 
 const styles = StyleSheet.create({
+  /* aucun changement dans tes styles */
   brandTitle: {
     fontSize: 32,
     fontWeight: 'bold',
@@ -233,9 +244,9 @@ const styles = StyleSheet.create({
   },
   passwordInput: { flex: 1, fontSize: 16, color: '#111827' },
   forgotPassword: {
-    width: '90%',          // conserve la largeur à 90% pour l'alignement avec tes inputs
-    alignSelf: 'center',   // centre horizontalement le conteneur à 90%
-    alignItems: 'flex-end',// pousse tout son contenu (le Text) à droite
+    width: '90%',
+    alignSelf: 'center',
+    alignItems: 'flex-end',
     marginBottom: 20,
   },
   forgotText: {

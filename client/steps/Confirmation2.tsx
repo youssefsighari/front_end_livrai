@@ -1,5 +1,5 @@
 // Confirmation2.tsx
-import React, { useCallback,useEffect  } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import {
   View,
   Text,
@@ -48,96 +48,103 @@ export default function Confirmation2() {
   const parsedProducts: { label: string; quantity: number }[] =
     typeof products === 'string' ? JSON.parse(products) : products;
 
-    useEffect(() => {
-        const onUrl = ({ url }: { url: string }) => {
-          if (url.startsWith('myapp://success')) {
-            // l’utilisateur a validé sur PayPal, on poursuit
-            navigation.navigate('Confirmation3');
-          } else if (url.startsWith('myapp://cancel')) {
-            Alert.alert('Paiement annulé');
-          }
-        };
-    
-        const sub = Linking.addEventListener('url', onUrl);
-        // cas où l’app a été cold-launchée via deep link
-        Linking.getInitialURL().then(u => u && onUrl({ url: u }));
-    
-        return () => sub.remove();
-      }, [navigation]);
+  useEffect(() => {
+    const onUrl = ({ url }: { url: string }) => {
+      if (url.startsWith('myapp://success')) {
+        navigation.navigate('Confirmation3');
+      } else if (url.startsWith('myapp://cancel')) {
+        Alert.alert('Paiement annulé');
+      }
+    };
 
-      const handlePayPalPayment = useCallback(async () => {
-        try {
-          // 1) Créer l'ordre PayPal via votre backend
-          const { data } = await axios.post(
-            'http://192.168.1.32:5000/api/create-payment'
-          );
-          const paypalOrderId = data.id;
-      
-          // 2) Ouvrir le navigateur système vers PayPal
-          const paypalUrl = `https://www.sandbox.paypal.com/checkoutnow?token=${paypalOrderId}`;
-          try {
-            await Linking.openURL(paypalUrl);
-          } catch {
-            Alert.alert('Erreur', 'Impossible d’ouvrir la page PayPal.');
-            return;
-          }
-      
-          // 3) POUR TEST : user_id et delivery_date fixes
-          const userId = 7;
-          const defaultDeliveryDate = "2025-05-10";
-      
-          // 4) Créer l’offre dans la base de données
-          const offreRes = await axios.post(
-            'http://192.168.1.32:5000/api/offres',
-            {
-              user_id:        userId,
-              departure,
-              arrival,
-              delivery_date:  defaultDeliveryDate,
-              title,
-              category,
-              price:          null,
-              total_distance: parseFloat(distance),
-            }
-          );
-          const offreId = offreRes.data.offreId;
-      
-          // 5) Insérer les produits associés
-          await axios.post(
-            'http://192.168.1.32:5000/api/produits',
-            {
-              offre_id: offreId,
-              produits: parsedProducts.map(p => ({
-                libelle:  p.label,
-                quantite: p.quantity,
-              })),
-            }
-          );
-      
-          // 6) (optionnel) navigation vers l’écran de succès
-          // navigation.navigate('Confirmation3');
-        } catch (err) {
-          console.error('Confirmation2 error:', err);
-          Alert.alert(
-            'Erreur',
-            "Impossible de créer l'offre ou de procéder au paiement."
-          );
+    const sub = Linking.addEventListener('url', onUrl);
+    Linking.getInitialURL().then(u => u && onUrl({ url: u }));
+    return () => sub.remove();
+  }, [navigation]);
+
+  const handlePayPalPayment = useCallback(async () => {
+    try {
+      // ─── 0) Récupérer dynamiquement l'userId ───
+      const storedUserId = await AsyncStorage.getItem('user_id');
+      if (!storedUserId) {
+        Alert.alert('Erreur', "Utilisateur non connecté.");
+        return;
+      }
+      const userId = parseInt(storedUserId, 10);
+
+      // ─── 1) Créer l'ordre PayPal via votre backend ───
+      const { data } = await axios.post(
+        'http://192.168.1.32:5000/api/create-payment'
+      );
+      const paypalOrderId = data.id;
+
+      // ─── 2) Ouvrir la page PayPal ───
+      const paypalUrl = `https://www.sandbox.paypal.com/checkoutnow?token=${paypalOrderId}`;
+      try {
+        await Linking.openURL(paypalUrl);
+      } catch {
+        Alert.alert('Erreur', 'Impossible d’ouvrir la page PayPal.');
+        return;
+      }
+
+      // ─── 3) Date de livraison par défaut ───
+      const defaultDeliveryDate = formatDateToMySQL("10/05/2025");
+
+      // ─── 4) Créer l’offre dans la base de données ───
+      const offreRes = await axios.post(
+        'http://192.168.1.32:5000/api/offres',
+        {
+          user_id:        userId,
+          departure,
+          arrival,
+          delivery_date:  defaultDeliveryDate,
+          title,
+          category,
+          price:          null,
+          total_distance: parseFloat(distance),
         }
-      }, [departure, arrival, distance, parsedProducts, navigation]);
-      
+      );
+      const offreId = offreRes.data.offreId;
+
+      // ─── 5) Insérer les produits associés ───
+      await axios.post(
+        'http://192.168.1.32:5000/api/produits',
+        {
+          offre_id: offreId,
+          produits: parsedProducts.map(p => ({
+            libelle:  p.label,
+            quantite: p.quantity,
+          })),
+        }
+      );
+
+      // ─── 6) (optionnel) navigation vers l’écran de succès ───
+      // navigation.navigate('Confirmation3');
+
+    } catch (err) {
+      console.error('Confirmation2 error:', err);
+      Alert.alert(
+        'Erreur',
+        "Impossible de créer l'offre ou de procéder au paiement."
+      );
+    }
+  }, [
+    departure,
+    arrival,
+    distance,
+    parsedProducts,
+    navigation,
+  ]);
 
   return (
     <View style={styles.container}>
-      {/* Bande bleue arrondie */}
       <View style={styles.headerBackground} />
 
-      {/* Option PayPal */}
       <TouchableOpacity style={styles.paymentOption}>
         <FontAwesome5 name="paypal" size={24} color="#003087" />
         <Text style={styles.paymentText}>PayPal</Text>
       </TouchableOpacity>
 
-      {/* Bouton de lancement du paiement */}
       <TouchableOpacity
         style={styles.button}
         onPress={handlePayPalPayment}
@@ -166,7 +173,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: '#f5f5f5',
     padding: 20,
-    paddingTop: 60, // espace pour la bande bleue
+    paddingTop: 60,
   },
   paymentOption: {
     flexDirection: 'row',

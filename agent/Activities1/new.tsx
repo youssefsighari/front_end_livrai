@@ -41,7 +41,7 @@ export default function AgentNew() {
     try {
       const userId = await AsyncStorage.getItem('user_id');
       if (!userId) return;
-      const url = `http://192.168.1.32:5000/api/offres-agent/${userId}`;
+      const url = `http://172.20.10.3:5000/api/offres-agent/${userId}`;
       const response = await axios.get<Offre[]>(url);
       setOffres(response.data);
     } catch (error) {

@@ -9,14 +9,13 @@ import {
   ScrollView
 } from 'react-native';
 import axios from 'axios';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 // on remplace expo-router par react-navigation
 import { useNavigation, useRoute } from '@react-navigation/native';
 
 import CountryPicker, { Country, CountryCode } from 'react-native-country-picker-modal';
 import Ionicons from 'react-native-vector-icons/Ionicons';
-
-
 
 export default function Register() {
   const [username, setUsername] = useState('');
@@ -49,7 +48,7 @@ export default function Register() {
     }
   };
 
-  const handleRegister = () => {
+  const handleRegister = async () => {
     if (!username || !phone || !password || !confirmPassword) {
       return Alert.alert('Erreur', 'Veuillez remplir tous les champs.');
     }
@@ -57,16 +56,26 @@ export default function Register() {
       return Alert.alert('Erreur', 'Les mots de passe ne correspondent pas.');
     }
 
-    axios
-      .post('http://192.168.1.32:5000/register', { username, phone, password, role })
-      .then(() => {
-        Alert.alert('Succès', 'Inscription réussie !');
-        navigation.navigate('Login');
-      })
-      .catch(error => {
-        const msg = error.response?.data?.message || 'Erreur serveur';
-        Alert.alert('Erreur', msg);
-      });
+    try {
+      // 1) Appel au backend
+      const resp = await axios.post(
+        'http://192.168.1.32:5000/register',
+        { username, phone, password, role }
+      );
+
+      // 2) On récupère le token et l'userId
+      const { token, userId } = resp.data;
+
+      // 3) Stockage sécurisé du token et de l'ID utilisateur
+      await AsyncStorage.setItem('token', token);
+      await AsyncStorage.setItem('userId', userId.toString());
+
+      // 4) Navigation vers l'app principale
+       navigation.replace('Login');
+    } catch (error: any) {
+      const msg = error.response?.data?.message || 'Erreur serveur';
+      Alert.alert('Erreur', msg);
+    }
   };
 
   return (
@@ -153,7 +162,9 @@ export default function Register() {
     </ScrollView>
   );
 }
+
 const styles = StyleSheet.create({
+  /* ton style inchangé */
   wrapper: {
     flex: 1,
     backgroundColor: '#fff',
@@ -164,23 +175,20 @@ const styles = StyleSheet.create({
     marginBottom: 20,
     alignSelf: 'flex-start',
   },
-  
   handshakeWrapper: {
     position: 'absolute',
-    top: 80, // ajuste ici la distance du haut (déplacement vertical)
+    top: 80,
     left: 0,
     right: 0,
     alignItems: 'center',
     zIndex: 5,
   },
-  
   handshake: {
     fontSize: 28,
     fontWeight: 'bold',
-    color: '#005fa3', // ✅ bleu identique à l’image
-    fontFamily: 'System', // Ou 'Poppins-Bold' si tu l’as
+    color: '#005fa3',
+    fontFamily: 'System',
   },
-  
   container: {
     marginTop: 135,
   },
@@ -211,36 +219,38 @@ const styles = StyleSheet.create({
     marginBottom: 15,
     backgroundColor: '#F0F9FF',
   },
-  phoneContainer: {
+  phoneInputWrapper: {
     flexDirection: 'row',
     alignItems: 'center',
+    backgroundColor: '#F0F9FF',
+    borderColor: '#ddd',
+    borderWidth: 1,
+    borderRadius: 25,
     width: '100%',
+    height: 50,
+    paddingHorizontal: 15,
     marginBottom: 20,
   },
-  countrySelector: {
-    flexDirection: 'row',
+  phonePrefix: {
+    justifyContent: 'center',
     alignItems: 'center',
-    backgroundColor: '#F0F9FF',
-    borderRadius: 25,
-    paddingHorizontal: 15,
-    height: 50,
     marginRight: 10,
-    borderWidth: 1,
-    borderColor: '#ddd',
   },
-  callingCodeText: {
+  callingCode: {
     fontSize: 16,
+    fontWeight: '500',
     color: '#111827',
   },
-  phoneInput: {
+  separator: {
+    width: 1,
+    height: '60%',
+    backgroundColor: '#D1D5DB',
+    marginHorizontal: 10,
+  },
+  phoneField: {
     flex: 1,
-    backgroundColor: '#F0F9FF',
-    borderRadius: 25,
-    paddingHorizontal: 15,
-    height: 50,
     fontSize: 16,
-    borderWidth: 1,
-    borderColor: '#ddd',
+    color: '#111827',
   },
   passwordContainer: {
     flexDirection: 'row',
@@ -249,11 +259,10 @@ const styles = StyleSheet.create({
     borderRadius: 25,
     paddingHorizontal: 15,
     borderWidth: 1,
-    borderColor: '#ddd',              // ✅ comme username
+    borderColor: '#ddd',
     height: 50,
     marginBottom: 20,
   },
-  
   passwordInput: {
     flex: 1,
     fontSize: 16,
@@ -272,44 +281,6 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
   },
-  phoneInputWrapper: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#F0F9FF',
-    borderColor: '#ddd',              // ✅ comme username
-    borderWidth: 1,
-    borderRadius: 25,                 // ✅ comme username
-    width: '100%',
-    height: 50,
-    paddingHorizontal: 15,
-    marginBottom: 20,
-  },
-  
-  
-  separator: {
-    width: 1,
-    height: '60%',
-    backgroundColor: '#D1D5DB',
-    marginHorizontal: 10,
-  },
-  
-  phonePrefix: {
-    justifyContent: 'center',
-    alignItems: 'center',
-    marginRight: 10,
-  },
-  
-  callingCode: {
-    fontSize: 16,
-    fontWeight: '500',
-    color: '#111827',
-  },
-  
-  phoneField: {
-    flex: 1,
-    fontSize: 16,
-    color: '#111827',
-  },
   terms: {
     marginTop: 30,
     fontSize: 9,
@@ -317,5 +288,4 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     paddingHorizontal: 20,
   },
-  
 });
