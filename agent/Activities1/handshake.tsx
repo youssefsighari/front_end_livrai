@@ -50,7 +50,7 @@ export default function AgentHandshake() {
       if (!userId) return;
 
       try {
-        const url = `http://172.20.10.3:5000/api/mes-offres-acceptees/armateur/${userId}`;
+        const url = `http://172.20.10.3:3000/api/offres/mes-offres-acceptees/armateur/${userId}`;
         const response = await axios.get<Offre[]>(url);
         setOffers(response.data);
       } catch (error) {

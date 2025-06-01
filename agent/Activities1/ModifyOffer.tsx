@@ -23,24 +23,43 @@ export default function ModifyOffer() {
   const [editablePrice, setEditablePrice] = useState(price.toString());
 
   const sendCounterOffer = async () => {
-    try {
-      const armateur_id = await AsyncStorage.getItem('user_id');
-      if (!armateur_id) {
-        Alert.alert("Utilisateur non identifié");
-        return;
-      }
-      await axios.post('http://192.168.1.32:5000/api/contre-offres', {
-        armateur_id: parseInt(armateur_id,10),
-        offre_id: id,
-        modified_price: parseFloat(editablePrice),
-      });
-      Alert.alert("✅ Contre-offre envoyée !");
-      navigation.goBack();
-    } catch (e) {
-      console.error("Erreur envoi contre-offre :", e);
-      Alert.alert("❌ Échec de l'envoi");
+  try {
+    const armateur_id = await AsyncStorage.getItem('user_id');
+
+    if (!armateur_id) {
+      Alert.alert("Utilisateur non identifié");
+      return;
     }
-  };
+
+    // ⚠️ Ici la correction pour éviter l'erreur 'string | null'
+    const armateur_id_num = parseInt(armateur_id, 10);
+
+    // ⚠️ Pas besoin de parseInt pour "id" car c'est déjà un nombre
+    const offre_id_num = id;
+
+    // Conversion explicite du prix
+    const modified_price_num = parseFloat(editablePrice);
+
+    if (isNaN(armateur_id_num) || isNaN(offre_id_num) || isNaN(modified_price_num)) {
+      Alert.alert("Erreur de validation", "Vérifiez les champs saisis !");
+      return;
+    }
+
+    const response = await axios.post('http://172.20.10.3:3000/api/contre-offres', {
+      armateur_id: armateur_id_num,
+      offre_id: offre_id_num,
+      modified_price: modified_price_num,
+    });
+
+    Alert.alert("✅ Contre-offre envoyée !", response.data.message);
+    navigation.goBack();
+
+  } catch (e: any) {
+    console.error("Erreur envoi contre-offre :", e.response?.data || e.message);
+    Alert.alert("❌ Échec de l'envoi", e.response?.data?.message || e.message);
+  }
+};
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          
 
   return (
     <KeyboardAvoidingView

@@ -1,12 +1,13 @@
 // App.tsx
 import 'react-native-gesture-handler';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import Ionicons from 'react-native-vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator, View, StyleSheet } from 'react-native';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 
 // ← AJOUTS POUR FCM/NOTIF
 import messaging from '@react-native-firebase/messaging';
@@ -21,6 +22,7 @@ import OtpVerification from './auth/screens/OtpVerification';
 import ResetPassword from './auth/screens/ResetPassword';
 
 // écrans login / client
+
 import LoginScreen from './auth/login';
 import StepsStack from './StepsStack';
 import ClientActivities from './client/Activities';
@@ -72,8 +74,8 @@ function MainTabs() {
           // Récupère le token
           const fcmToken = await messaging().getToken();
           console.log('🔑 FCM Token obtenu :', fcmToken);
-           await messaging().subscribeToTopic('agents');
-         console.log('🔔 Abonné au topic "agents"');
+          await messaging().subscribeToTopic('agents');
+          console.log('🔔 Abonné au topic "agents"');
           // Enregistre-le côté backend
           const userId = await AsyncStorage.getItem('user_id');
           if (userId && fcmToken) {
@@ -190,6 +192,13 @@ function MainTabs() {
 
 
 export default function App() {
+  useEffect(() => {
+    GoogleSignin.configure({
+      webClientId: '863480903786-s1ukfap7tnio77ij0grkvfi2ikqkb3d5.apps.googleusercontent.com',
+      offlineAccess: false,
+      scopes: ['profile', 'email'],
+    });
+  }, []);
   return (
     <NavigationContainer>
       <RootStack.Navigator initialRouteName="Welcome" screenOptions={{ headerShown: false }}>

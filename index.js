@@ -5,11 +5,21 @@ import 'react-native-gesture-handler';
  */
 
 import { AppRegistry } from 'react-native';
+import { GoogleSignin } from '@react-native-google-signin/google-signin';
 import messaging from '@react-native-firebase/messaging';
 import notifee, { AndroidImportance } from '@notifee/react-native';
 
 import App from './App';
 import { name as appName } from './app.json';
+
+GoogleSignin.configure({
+  webClientId: '863480903786-1172c2ndck2btn3vtj2ur57ib63fscdj.apps.googleusercontent.com',
+   offlineAccess: false,
+   scopes: ['profile', 'email'],
+   // si besoin iOS :
+   // iosClientId: '…-apps.googleusercontent.com',
+ });
+ console.log('✅ GoogleSignin configuré globalement');
 
 // ─── Crée le channel Android dès que possible ───
 async function prepareNotificationChannel() {

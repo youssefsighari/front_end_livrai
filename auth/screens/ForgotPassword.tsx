@@ -30,19 +30,20 @@ export default function ForgotPasswordScreen() {
       return;
     }
 
+    // Construire le numéro complet au format E.164
+    const fullPhone = `+${callingCode}${phone}`;
+
     try {
-      // On envoie uniquement le "localPhone" (ex: "61234567")
-      const resp = await fetch('http://192.168.1.32:5000/send-otp', {
+      const resp = await fetch('http://192.168.1.14:5000/send-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ phone }),  
+        body: JSON.stringify({ phone: fullPhone }),
       });
       const data = await resp.json();
 
       if (resp.ok) {
         Alert.alert('Succès', 'Un code OTP a été généré et envoyé par SMS');
-        // On passe ce même localPhone à l'écran OTP
-        navigation.navigate('OtpVerification', { phone });
+        navigation.navigate('OtpVerification', { phone: fullPhone });
       } else {
         Alert.alert('Erreur', data.message || "Échec de l'envoi de l'OTP");
       }

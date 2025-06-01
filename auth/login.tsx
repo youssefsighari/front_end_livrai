@@ -12,6 +12,8 @@ import { useNavigation } from '@react-navigation/native';
 import CountryPicker, { Country } from 'react-native-country-picker-modal';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import Ionicons from 'react-native-vector-icons/Ionicons';
+import { GoogleSignin, statusCodes } from '@react-native-google-signin/google-signin';
+
 
 export default function LoginScreen() {
   const navigation = useNavigation<any>();
@@ -35,47 +37,96 @@ export default function LoginScreen() {
   };
 
   const handleLogin = async () => {
-  if (!phone || !password) {
-    return Alert.alert('Erreur', 'Veuillez remplir tous les champs');
-  }
-  setLoading(true);
-  try {
-    // 1) Appel à l’API login
-    const resp = await fetch('http://192.168.1.32:5000/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ phone, password }),
-    });
-    const data = await resp.json();
-
-    // 2) Si échec, on affiche l’erreur
-    if (!resp.ok) {
-      return Alert.alert('Erreur', data.message || 'Échec de connexion');
+    if (!phone || !password) {
+      return Alert.alert('Erreur', 'Veuillez remplir tous les champs');
     }
+    setLoading(true);
+    try {
+      // 1) Appel à l’API login
+      const resp = await fetch('http://192.168.1.14:3000/api/auth/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ phone, password }),
+      });
+      const data = await resp.json();
 
-    // 3) On récupère le token et l’utilisateur
-    const { token, user } = data;
+      // 2) Si échec, on affiche l’erreur
+      if (!resp.ok) {
+        return Alert.alert('Erreur', data.message || 'Échec de connexion');
+      }
 
-    // 4) On stocke le token, l’ID et le rôle pour MainTabs
-    await AsyncStorage.setItem('token', token);
-    await AsyncStorage.setItem('user_id', user.id.toString());
-    await AsyncStorage.setItem('role', user.role);
-    await AsyncStorage.setItem('username', user.username);
-    await AsyncStorage.setItem('phone',    user.phone);
+      // 3) On récupère le token et l’utilisateur
+      const { token, user } = data;
+
+      // 4) On stocke le token, l’ID et le rôle pour MainTabs
+      await AsyncStorage.setItem('token', token);
+      await AsyncStorage.setItem('user_id', user.id.toString());
+      await AsyncStorage.setItem('role', user.role);
+      await AsyncStorage.setItem('username', user.username);
+      await AsyncStorage.setItem('phone', user.phone);
 
 
-    
 
 
-    // 5) On remplace la stack par MainTabs, qui lira le rôle
-    navigation.replace('MainTabs');
-  } catch (err) {
-    console.error(err);
-    Alert.alert('Erreur', "Impossible de se connecter au serveur");
-  } finally {
-    setLoading(false);
-  }
-};
+
+      // 5) On remplace la stack par MainTabs, qui lira le rôle
+      navigation.replace('MainTabs');
+    } catch (err) {
+      console.error(err);
+      Alert.alert('Erreur', "Impossible de se connecter au serveur");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+
+  const signInWithGoogle = async () => {
+    try {
+      // Vérifie les Google Play Services
+      await GoogleSignin.hasPlayServices();
+      // Lance le flux de connexion
+      await GoogleSignin.signIn();
+
+      const { idToken } = await GoogleSignin.getTokens();
+
+
+      // Envoi du idToken à ton back-end
+      const resp = await fetch('http://192.168.1.14:5000/auth/google', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken }),
+      });
+      const data = await resp.json();
+
+      if (!resp.ok) {
+        return Alert.alert('Erreur', data.message || 'Échec login Google');
+      }
+
+      // Récupération du token JWT et de l'utilisateur
+      const { token, user } = data;
+      await AsyncStorage.setItem('token', token);
+      await AsyncStorage.setItem('user_id', user.id.toString());
+      await AsyncStorage.setItem('role', user.role);
+      await AsyncStorage.setItem('username', user.username || '');
+      await AsyncStorage.setItem('phone', user.phone || '');
+
+      // Navigation vers l'app principale
+      navigation.replace('MainTabs');
+
+    } catch (error: any) {
+      // Gestion des erreurs
+      if (error.code === statusCodes.SIGN_IN_CANCELLED) {
+        // l'utilisateur a annulé
+      } else if (error.code === statusCodes.IN_PROGRESS) {
+        // opération déjà en cours
+      } else if (error.code === statusCodes.PLAY_SERVICES_NOT_AVAILABLE) {
+        Alert.alert('Erreur', 'Google Play Services non disponible');
+      } else {
+        console.error(error);
+        Alert.alert('Erreur', "Impossible de se connecter avec Google");
+      }
+    }
+  };
 
 
   return (
@@ -160,8 +211,12 @@ export default function LoginScreen() {
       </View>
 
       <View style={styles.socialContainer}>
-        <TouchableOpacity style={styles.socialButton}>
-          <Ionicons name="mail-outline" size={24} color="#2563EB" />
+        <TouchableOpacity style={styles.socialButton} onPress={signInWithGoogle}>
+          <Image
+            source={require('../assets/google_logo.png')}
+            style={{ width: 24, height: 24 }}
+            resizeMode="contain"
+          />
         </TouchableOpacity>
       </View>
 

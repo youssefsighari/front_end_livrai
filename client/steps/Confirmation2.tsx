@@ -74,7 +74,7 @@ export default function Confirmation2() {
 
       // ─── 1) Créer l'ordre PayPal via votre backend ───
       const { data } = await axios.post(
-        'http://192.168.1.32:5000/api/create-payment'
+        'http://172.20.10.3:3000/api/payments/create-payment'
       );
       const paypalOrderId = data.id;
 
@@ -92,7 +92,7 @@ export default function Confirmation2() {
 
       // ─── 4) Créer l’offre dans la base de données ───
       const offreRes = await axios.post(
-        'http://192.168.1.32:5000/api/offres',
+        'http://172.20.10.3:3000/api/offres',
         {
           user_id:        userId,
           departure,
@@ -108,7 +108,7 @@ export default function Confirmation2() {
 
       // ─── 5) Insérer les produits associés ───
       await axios.post(
-        'http://192.168.1.32:5000/api/produits',
+        'http://172.20.10.3:3000/api/produits',
         {
           offre_id: offreId,
           produits: parsedProducts.map(p => ({
@@ -121,12 +121,15 @@ export default function Confirmation2() {
       // ─── 6) (optionnel) navigation vers l’écran de succès ───
       // navigation.navigate('Confirmation3');
 
-    } catch (err) {
-      console.error('Confirmation2 error:', err);
-      Alert.alert(
-        'Erreur',
-        "Impossible de créer l'offre ou de procéder au paiement."
-      );
+    } catch (err: any) {
+       console.error('❌ Confirmation2 error status:', err.response?.status);
+    console.error('❌ Confirmation2 error data:',   err.response?.data);
+    console.error('❌ Confirmation2 error message:', err.message);
+    // =======================
+    Alert.alert(
+      'Erreur',
+      err.response?.data?.message || err.message || 'Erreur inconnue'
+    );
     }
   }, [
     departure,

@@ -39,7 +39,7 @@ export default function CounterOffers() {
   const handleHandshake = useCallback(async (counterOfferId: number) => {
     try {
       const response = await axios.post(
-        `http://192.168.1.31:5000/api/contre-offres/${counterOfferId}/accept`
+        `http://172.20.10.3:3000/api/contre-offres/${counterOfferId}/accept`
       );
       if (response.status === 200) {
         Alert.alert('✅ Offre acceptée avec succès !');
@@ -56,7 +56,7 @@ export default function CounterOffers() {
   const handleDecline = useCallback(async (counterOfferId: number) => {
     try {
       const response = await axios.delete(
-        `http://192.168.1.31:5000/api/contre-offres/${counterOfferId}`
+        `http://172.20.10.3:3000/api/contre-offres/${counterOfferId}`
       );
       if (response.status === 200) {
         Alert.alert('❌ Contre-offre déclinée avec succès');
@@ -79,7 +79,7 @@ export default function CounterOffers() {
       }
       const userId = storedId;
       const response = await axios.get<CounterOffer[]>(
-        `http://192.168.1.31:5000/api/mes-contre-offres/${userId}`
+        `http://172.20.10.3:3000/api/contre-offres/pending/${userId}`
       );
       setCounterOffers(response.data);
     } catch (error) {

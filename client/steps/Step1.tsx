@@ -54,6 +54,7 @@ export default function Step1() {
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
     >
       <MapView
         ref={mapRef}
@@ -117,6 +118,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
     padding: 20,
     marginTop: -30,
+    paddingBottom: 80,
   },
   title: { fontSize: 16, fontWeight: 'bold', marginBottom: 16, textAlign: 'center' },
   label: { fontSize: 12, fontWeight: 'bold', color: '#000', marginBottom: 4 },
@@ -130,7 +132,10 @@ const styles = StyleSheet.create({
   },
   input: { flex: 1, height: 40, paddingHorizontal: 10 },
   nextBtn: {
-    marginTop: 16,
+    position: 'absolute',
+    left: 20,
+    right: 20,
+    bottom: 70,
     backgroundColor: '#0077b6',
     paddingVertical: 12,
     borderRadius: 8,

@@ -59,7 +59,7 @@ export default function Register() {
     try {
       // 1) Appel au backend
       const resp = await axios.post(
-        'http://192.168.1.32:5000/register',
+        'http://192.168.1.14:3000/api/auth/register',
         { username, phone, password, role }
       );
 
@@ -71,10 +71,15 @@ export default function Register() {
       await AsyncStorage.setItem('userId', userId.toString());
 
       // 4) Navigation vers l'app principale
-       navigation.replace('Login');
+      navigation.replace('Login');
     } catch (error: any) {
-      const msg = error.response?.data?.message || 'Erreur serveur';
-      Alert.alert('Erreur', msg);
+      console.log('[Front][Register] error →', {
+      status: error.response?.status,
+      data:   error.response?.data,
+      message: error.message
+    });
+    const msg = error.response?.data?.message || error.message || 'Erreur serveur';
+    Alert.alert('Erreur', msg);
     }
   };
 

@@ -38,7 +38,7 @@ export default function Pending() {
       }
       const userId = storedId;
       const resp = await axios.get<Offre[]>(
-        `http://172.20.10.3:5000/api/mes-contre-offres/${userId}/pending`
+         `http://172.20.10.3:3000/api/offres/offres-pending/${userId}`
       );
       const data = resp.data.map(o => ({ ...o, produits: o.produits || [] }));
       setOffres(data);

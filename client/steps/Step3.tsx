@@ -13,17 +13,18 @@ import {
     Animated,
     Easing,
 } from 'react-native';
-import MapView, { Marker, Polyline, Region } from 'react-native-maps';
+import MapView, { Marker, Polyline } from 'react-native-maps';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../types';
 import { StackNavigationProp } from '@react-navigation/stack';
+
 
 type Step3NavProp = StackNavigationProp<RootStackParamList, 'Step3'>;
 type Step3RouteProp = RouteProp<RootStackParamList, 'Step3'>;
 type Coordinates = { latitude: number; longitude: number };
 
 const { width, height } = Dimensions.get('window');
-const GOOGLE_API_KEY = 'AIzaSyDzWavfORKMrx-wTayvO86muVXU5G7EIrI';  // ← Pensez à remplacer
+const GOOGLE_API_KEY = 'AIzaSyDzWavfORKMrx-wTayvO86muVXU5G7EIrI';
 
 export default function Step3() {
     const navigation = useNavigation<Step3NavProp>();
@@ -33,13 +34,6 @@ export default function Step3() {
     const mapRef = useRef<MapView>(null);
     const bottomSheetY = useRef(new Animated.Value(0)).current;
 
-    // état carte
-    const [region, setRegion] = useState<Region>({
-        latitude: 36.8065,
-        longitude: 10.1815,
-        latitudeDelta: 1,
-        longitudeDelta: 1,
-    });
     const [fromMarker, setFromMarker] = useState<Coordinates | null>(null);
     const [toMarker, setToMarker] = useState<Coordinates | null>(null);
     const [routeCoords, setRouteCoords] = useState<Coordinates[]>([]);
@@ -52,13 +46,11 @@ export default function Step3() {
         { label: '', quantity: 1 },
     ]);
 
-
-
     // animation bottom‐sheet lors du clavier
     useEffect(() => {
         const show = Keyboard.addListener('keyboardDidShow', () => {
             Animated.timing(bottomSheetY, {
-                toValue: -200,
+                toValue: -100,
                 duration: 300,
                 useNativeDriver: true,
                 easing: Easing.out(Easing.ease),
@@ -135,12 +127,14 @@ export default function Step3() {
             if (json.routes?.[0]?.overview_polyline?.points) {
                 const pts = decodePolyline(json.routes[0].overview_polyline.points);
                 setRouteCoords(pts);
-                const leg = json.routes[0].legs?.[0];
-                setDistance(leg?.distance?.text ?? '0 km');
                 mapRef.current?.fitToCoordinates(pts, {
                     edgePadding: { top: 50, right: 50, bottom: 50, left: 50 },
                     animated: true,
                 });
+                const leg = json.routes[0].legs?.[0];
+                setDistance(leg?.distance?.text ?? '0 km');
+            } else {
+                Alert.alert('Itinéraire introuvable', 'Impossible de récupérer l’itinéraire.');
             }
         } catch (e) {
             console.warn(e);
@@ -152,16 +146,9 @@ export default function Step3() {
         if (departureCoord && arrivalCoord) {
             setFromMarker(departureCoord);
             setToMarker(arrivalCoord);
-            // Centrer la carte sur la trajectoire initiale
-            mapRef.current?.fitToCoordinates(
-                [departureCoord, arrivalCoord],
-                { edgePadding: { top: 50, right: 50, bottom: 50, left: 50 }, animated: true }
-            );
-            // Facultatif : on peut aussi déclencher fetchRoute, si on veut la polyline Google.
             fetchRoute(departureCoord, arrivalCoord);
         }
     }, []);
-
 
     // Formulaire produits
     const handleAddProduct = () => setProducts([...products, { label: '', quantity: 1 }]);
@@ -204,15 +191,39 @@ export default function Step3() {
         });
     };
 
-
+    // supprimer un produit
+    const handleRemoveProduct = (index: number) => {
+        Alert.alert(
+            'Supprimer le produit',
+            `Voulez-vous vraiment supprimer le produit ${index + 1} ?`,
+            [
+                { text: 'Annuler', style: 'cancel' },
+                {
+                    text: 'Supprimer',
+                    style: 'destructive',
+                    onPress: () => {
+                        const tmp = products.filter((_, i) => i !== index);
+                        setProducts(tmp);
+                    }
+                }
+            ]
+        );
+    };
 
     return (
         <View style={styles.container}>
             <MapView
                 ref={mapRef}
                 style={styles.map}
-                region={region}
-                showsUserLocation
+                provider="google"
+                onMapReady={() => {
+                    if (routeCoords.length > 0) {
+                        mapRef.current?.fitToCoordinates(routeCoords, {
+                            edgePadding: { top: 50, right: 50, bottom: 50, left: 50 },
+                            animated: true,
+                        });
+                    }
+                }}
             >
                 {fromMarker && <Marker coordinate={fromMarker} />}
                 {toMarker && <Marker coordinate={toMarker} pinColor="green" />}
@@ -231,14 +242,15 @@ export default function Step3() {
 
             <Animated.View style={[styles.sheet, { transform: [{ translateY: bottomSheetY }] }]}>
                 <View style={styles.header}>
-                    <TouchableOpacity onPress={() => navigation.goBack()}>
-                        <Text style={styles.backText}>{'<'} Back</Text>
-                    </TouchableOpacity>
-                    <Text style={styles.title}>Planifiez votre offre</Text>
-                </View>
+        
+        <Text style={styles.title}>Planifiez votre offre</Text>
+    </View>
 
-                <ScrollView showsVerticalScrollIndicator={false}>
-                    {/* TITRE */}
+                <ScrollView
+                    style={{ flex: 1 }}
+                    contentContainerStyle={{ paddingBottom: 16 }}
+                    showsVerticalScrollIndicator={false}
+                >
                     <Text style={styles.label}>Titre</Text>
                     <TextInput
                         style={styles.input}
@@ -247,7 +259,6 @@ export default function Step3() {
                         onChangeText={setTitle}
                     />
 
-                    {/* CATÉGORIE */}
                     <Text style={styles.label}>Catégorie</Text>
                     <TextInput
                         style={styles.input}
@@ -256,17 +267,25 @@ export default function Step3() {
                         onChangeText={setCategory}
                     />
 
-
-
-                    {/* PRODUITS */}
                     <View style={styles.cardHeader}>
                         <Text style={styles.cardTitle}>Liste des produits</Text>
                         <TouchableOpacity onPress={handleAddProduct}>
                             <Text style={styles.addIcon}>＋</Text>
                         </TouchableOpacity>
                     </View>
+
                     {products.map((p, i) => (
-                        <View key={i}>
+                        <View key={i} style={styles.productContainer}>
+                            <TouchableOpacity
+                                style={styles.deleteBtn}
+                                onPress={() => handleRemoveProduct(i)}
+                                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                            >
+                                <Text style={styles.deleteBtnText}>×</Text>
+                            </TouchableOpacity>
+
+                            <Text style={styles.productNumber}>Produit {i + 1}</Text>
+
                             <Text style={styles.label}>Libellé</Text>
                             <TextInput
                                 style={styles.input}
@@ -274,6 +293,7 @@ export default function Step3() {
                                 value={p.label}
                                 onChangeText={v => handleLabelChange(i, v)}
                             />
+
                             <Text style={styles.label}>Quantité</Text>
                             <View style={styles.qtyWrapper}>
                                 <TouchableOpacity onPress={() => handleDec(i)}>
@@ -292,6 +312,7 @@ export default function Step3() {
                         </View>
                     ))}
                 </ScrollView>
+
                 <TouchableOpacity
                     style={[styles.nextBtn, !isFormValid() && styles.nextBtnDisabled]}
                     disabled={!isFormValid()}
@@ -314,6 +335,7 @@ const styles = StyleSheet.create({
         borderTopRightRadius: 20,
         marginTop: -20,
         padding: 16,
+        paddingBottom: 80,
     },
     header: {
         flexDirection: 'row',
@@ -344,6 +366,39 @@ const styles = StyleSheet.create({
     },
     cardTitle: { fontSize: 16, fontWeight: 'bold' },
     addIcon: { fontSize: 28, color: '#0077b6' },
+    productContainer: {
+        borderWidth: 1,
+        borderColor: '#0077b6',
+        borderRadius: 8,
+        backgroundColor: '#f9fcff',
+        padding: 12,
+        marginBottom: 12,
+        position: 'relative',
+    },
+    deleteBtn: {
+        position: 'absolute',
+        top: 8,
+        right: 8,
+        width: 24,
+        height: 24,
+        padding: 8,
+        borderRadius: 12,
+        backgroundColor: '#ff4d4f',
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    deleteBtnText: {
+        color: 'white',
+        fontSize: 16,
+        lineHeight: 18,
+        fontWeight: 'bold',
+    },
+    productNumber: {
+        fontSize: 16,
+        fontWeight: 'bold',
+        marginBottom: 8,
+        color: '#0077b6',
+    },
     qtyWrapper: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -356,18 +411,18 @@ const styles = StyleSheet.create({
     qtyBtn: { fontSize: 24, width: 40, textAlign: 'center' },
     qtyInput: { flex: 1, textAlign: 'center' },
     nextBtn: {
-           marginTop: 16,
-           backgroundColor: '#0077b6',
-           paddingVertical: 12,
-           borderRadius: 8,
-           alignItems: 'center',
-         },
-         nextBtnDisabled: {
-           backgroundColor: '#aac',
-         },
-         nextBtnText: {
-           color: '#fff',
-           fontSize: 16,
-           fontWeight: '600',
-         },
+        marginTop: 16,
+        backgroundColor: '#0077b6',
+        paddingVertical: 12,
+        borderRadius: 8,
+        alignItems: 'center',
+    },
+    nextBtnDisabled: {
+        backgroundColor: '#aac',
+    },
+    nextBtnText: {
+        color: '#fff',
+        fontSize: 16,
+        fontWeight: '600',
+    },
 });

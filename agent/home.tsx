@@ -38,8 +38,8 @@ export default function Home() {
         const userId = '6';
 
       const [offresRes, confirmedRes] = await Promise.all([
-        axios.get<Offre[]>(`http://172.20.10.3:5000/api/offres-agent/${userId}`),
-        axios.get<Offre[]>(`http://172.20.10.3:5000/api/mes-offres-acceptees/armateur/${userId}`),
+        axios.get<Offre[]>(`http://172.20.10.3:3000/api/offres/offres-agent/${userId}`),
+        axios.get<Offre[]>(`http://172.20.10.3:3000/api/offres/mes-offres-acceptees/armateur/${userId}`),
       ]);
 
       setOffres(offresRes.data);

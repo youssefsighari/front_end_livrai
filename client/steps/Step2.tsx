@@ -1,5 +1,5 @@
 // Step2.tsx
-import React, { useRef, useState } from 'react';
+import React, { useRef, useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -8,6 +8,7 @@ import {
   KeyboardAvoidingView,
   Platform,
   TouchableOpacity,
+  Alert,
 } from 'react-native';
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps';
 import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplete';
@@ -17,8 +18,10 @@ import { useRoute, useNavigation, RouteProp } from '@react-navigation/native';
 
 type Step2RouteProp = RouteProp<RootStackParamList, 'Step2'>;
 type Coord = { latitude: number; longitude: number };
+type Coordinates = { latitude: number; longitude: number };
 
 const { width, height } = Dimensions.get('window');
+const GOOGLE_API_KEY = 'AIzaSyDzWavfORKMrx-wTayvO86muVXU5G7EIrI';
 
 export default function Step2() {
   const mapRef = useRef<MapView>(null);
@@ -29,6 +32,66 @@ export default function Step2() {
   const [marker, setMarker] = useState<Coord | null>(null);
   const [arrival, setArrival] = useState<string>('');
   const [arrivalCoord, setArrivalCoord] = useState<Coord | null>(null);
+  const [routeCoords, setRouteCoords] = useState<Coordinates[]>([]);
+
+  // Decode Google polyline string into array of { latitude, longitude }
+  const decodePolyline = (t: string): Coordinates[] => {
+    const points: Coordinates[] = [];
+    let index = 0, lat = 0, lng = 0;
+    while (index < t.length) {
+      let b: number, shift = 0, result = 0;
+      do {
+        b = t.charCodeAt(index++) - 63;
+        result |= (b & 0x1f) << shift;
+        shift += 5;
+      } while (b >= 0x20);
+      lat += (result & 1) ? ~(result >> 1) : (result >> 1);
+
+      shift = 0;
+      result = 0;
+      do {
+        b = t.charCodeAt(index++) - 63;
+        result |= (b & 0x1f) << shift;
+        shift += 5;
+      } while (b >= 0x20);
+      lng += (result & 1) ? ~(result >> 1) : (result >> 1);
+
+      points.push({ latitude: lat / 1e5, longitude: lng / 1e5 });
+    }
+    return points;
+  };
+
+  // Fetch directions from Google Directions API, decode polyline, and update routeCoords
+  const fetchRoute = async (from: Coordinates, to: Coordinates) => {
+    const origin = `${from.latitude},${from.longitude}`;
+    const destination = `${to.latitude},${to.longitude}`;
+    try {
+      const res = await fetch(
+        `https://maps.googleapis.com/maps/api/directions/json?origin=${origin}&destination=${destination}&key=${GOOGLE_API_KEY}`
+      );
+      const json = await res.json();
+      if (json.routes?.[0]?.overview_polyline?.points) {
+        const pts = decodePolyline(json.routes[0].overview_polyline.points);
+        setRouteCoords(pts);
+        mapRef.current?.fitToCoordinates(pts, {
+          edgePadding: { top: 50, right: 50, bottom: 50, left: 50 },
+          animated: true,
+        });
+      } else {
+        Alert.alert('Itinéraire introuvable', 'Impossible de récupérer l’itinéraire.');
+      }
+    } catch (e) {
+      console.warn(e);
+      Alert.alert('Erreur', 'Impossible de récupérer l’itinéraire.');
+    }
+  };
+
+  // When arrivalCoord changes, trigger fetchRoute
+  useEffect(() => {
+    if (departureCoord && arrivalCoord) {
+      fetchRoute(departureCoord, arrivalCoord);
+    }
+  }, [arrivalCoord]);
 
   const handlePlaceSelected = (
     data: GooglePlaceData,
@@ -60,6 +123,7 @@ export default function Step2() {
     <KeyboardAvoidingView
       style={styles.container}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
     >
       <MapView
         ref={mapRef}
@@ -75,7 +139,11 @@ export default function Step2() {
         {marker && <Marker coordinate={marker} />}
         {arrivalCoord && (
           <Polyline
-            coordinates={[departureCoord, arrivalCoord]}
+            coordinates={
+              routeCoords.length > 0
+                ? routeCoords
+                : [departureCoord, arrivalCoord]
+            }
             strokeColor="#0077b6"
             strokeWidth={4}
           />
@@ -99,7 +167,7 @@ export default function Step2() {
             fetchDetails
             onPress={handlePlaceSelected}
             query={{
-              key: 'AIzaSyDzWavfORKMrx-wTayvO86muVXU5G7EIrI',
+              key: GOOGLE_API_KEY,
               language: 'en',
             }}
             styles={{
@@ -113,7 +181,6 @@ export default function Step2() {
           />
         </View>
 
-        {/* ← Ici : bouton Next */}
         <TouchableOpacity
           style={[
             styles.nextBtn,
@@ -139,6 +206,7 @@ const styles = StyleSheet.create({
     borderTopRightRadius: 20,
     padding: 20,
     marginTop: -30,
+    paddingBottom: 80,
   },
   title: { fontSize: 16, fontWeight: 'bold', marginBottom: 16, textAlign: 'center' },
   label: { fontSize: 12, fontWeight: 'bold', color: '#000', marginBottom: 4 },
@@ -152,7 +220,10 @@ const styles = StyleSheet.create({
   },
   input: { flex: 1, height: 40, paddingHorizontal: 10 },
   nextBtn: {
-    marginTop: 20,
+    position: 'absolute',
+    left: 20,
+    right: 20,
+    bottom: 70,           // décale le bouton vers le haut
     backgroundColor: '#0077b6',
     paddingVertical: 12,
     borderRadius: 8,
