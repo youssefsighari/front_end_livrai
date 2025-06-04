@@ -1,4 +1,5 @@
 // client/Activities/contreoffre.tsx
+
 import React, { useState, useCallback } from 'react';
 import {
   View,
@@ -10,66 +11,37 @@ import {
 } from 'react-native';
 import axios from 'axios';
 import { useFocusEffect } from '@react-navigation/native';
-// en haut de ton fichier
 import AsyncStorage from '@react-native-async-storage/async-storage';
+// On cast en `any` pour éviter l’erreur TS sur `navigate(...)`
+import { useNavigation } from '@react-navigation/native';
 
+type Produit = { libelle: string; quantite: number };
+
+type CounterOffer = {
+  id: number;
+  title: string;
+  offre_id: number;
+  modified_price: number;
+  departure: string;
+  arrival: string;
+  delivery_date: string;
+  total_distance: string;
+  label: string;
+  quantity: number;
+  status: string;
+  produits?: Produit[];
+};
 
 export default function CounterOffers() {
-  type Produit = { libelle: string; quantite: number };
-
-  type CounterOffer = {
-    id: number;
-    title: string;
-    offre_id: number;
-    modified_price: number;
-    departure: string;
-    arrival: string;
-    delivery_date: string;
-    total_distance: string;
-    label: string;
-    quantity: number;
-    status: string;
-    produits?: Produit[];
-  };
-
   const [counterOffers, setCounterOffers] = useState<CounterOffer[]>([]);
-  const [selectedFilter, setSelectedFilter] = useState<'Offers' | 'Pending' | 'Handshake'>('Offers');
+  const [selectedFilter, setSelectedFilter] =
+    useState<'Offers' | 'Pending' | 'Handshake'>('Offers');
   const filters = ['Offers', 'Pending', 'Handshake'] as const;
 
-  const handleHandshake = useCallback(async (counterOfferId: number) => {
-    try {
-      const response = await axios.post(
-        `http://172.20.10.3:3000/api/contre-offres/${counterOfferId}/accept`
-      );
-      if (response.status === 200) {
-        Alert.alert('✅ Offre acceptée avec succès !');
-        fetchCounterOffers();
-      } else {
-        Alert.alert('❌ Une erreur est survenue lors de l’acceptation.');
-      }
-    } catch (error) {
-      console.error('Erreur Handshake :', error);
-      Alert.alert('❌ Une erreur est survenue lors de l’acceptation.');
-    }
-  }, []);
+  // ⬇️ On force `any` pour que `navigation.navigate('ChatScreen', {...})` accepte un object
+  const navigation = useNavigation<any>();
 
-  const handleDecline = useCallback(async (counterOfferId: number) => {
-    try {
-      const response = await axios.delete(
-        `http://172.20.10.3:3000/api/contre-offres/${counterOfferId}`
-      );
-      if (response.status === 200) {
-        Alert.alert('❌ Contre-offre déclinée avec succès');
-        fetchCounterOffers();
-      } else {
-        Alert.alert('❌ Erreur lors de la suppression');
-      }
-    } catch (error) {
-      console.error('Erreur Decline Offer :', error);
-      Alert.alert('❌ Une erreur est survenue lors de la suppression');
-    }
-  }, []);
-
+  // 1) fetchCounterOffers déclaré en premier pour éviter "used before its declaration"
   const fetchCounterOffers = useCallback(async () => {
     try {
       const storedId = await AsyncStorage.getItem('user_id');
@@ -77,9 +49,10 @@ export default function CounterOffers() {
         console.warn('fetchCounterOffers: aucun user_id en AsyncStorage');
         return;
       }
+      // stocké en chaîne de caractères, l’API attend seulement une string dans l’URL
       const userId = storedId;
       const response = await axios.get<CounterOffer[]>(
-        `http://172.20.10.3:3000/api/contre-offres/pending/${userId}`
+        `http://192.168.1.14:3000/api/contre-offres/pending/${userId}`
       );
       setCounterOffers(response.data);
     } catch (error) {
@@ -87,6 +60,60 @@ export default function CounterOffers() {
     }
   }, []);
 
+  // 2) handleHandshake placé après fetchCounterOffers
+  const handleHandshake = useCallback(
+    async (counterOfferId: number) => {
+      try {
+        const storedId = await AsyncStorage.getItem('user_id');
+        const userId = storedId ? Number(storedId) : NaN;
+
+        const response = await axios.post(
+          `http://192.168.1.14:3000/api/contre-offres/${counterOfferId}/accept`
+        );
+
+        if (response.status === 200 && response.data.conversationId) {
+          Alert.alert('✅ Offre acceptée avec succès !');
+
+          navigation.navigate('ChatScreen', {
+            conversationId: response.data.conversationId,
+            senderId: userId,
+          } as any);
+
+          // Raffraîchit la liste des contre‐offres
+          fetchCounterOffers();
+        } else {
+          Alert.alert('❌ Une erreur est survenue lors de l’acceptation.');
+        }
+      } catch (error) {
+        console.error('Erreur Handshake :', error);
+        Alert.alert('❌ Une erreur est survenue lors de l’acceptation.');
+      }
+    },
+    [navigation, fetchCounterOffers]
+  );
+
+  // 3) handleDecline placé après fetchCounterOffers + ajouter fetchCounterOffers en dépendance
+  const handleDecline = useCallback(
+    async (counterOfferId: number) => {
+      try {
+        const response = await axios.delete(
+          `http://192.168.1.14:3000/api/contre-offres/${counterOfferId}`
+        );
+        if (response.status === 200) {
+          Alert.alert('❌ Contre-offre déclinée avec succès');
+          fetchCounterOffers();
+        } else {
+          Alert.alert('❌ Erreur lors de la suppression');
+        }
+      } catch (error) {
+        console.error('Erreur Decline Offer :', error);
+        Alert.alert('❌ Une erreur est survenue lors de la suppression');
+      }
+    },
+    [fetchCounterOffers]
+  );
+
+  // On refait le fetch à chaque focus de l’écran
   useFocusEffect(
     useCallback(() => {
       fetchCounterOffers();
@@ -111,7 +138,9 @@ export default function CounterOffers() {
         <View style={styles.row}>
           <View style={styles.detailCard}>
             <Text style={styles.label}>Livraison</Text>
-            <Text style={styles.value}>{item.delivery_date.split('T')[0]}</Text>
+            <Text style={styles.value}>
+              {item.delivery_date.split('T')[0]}
+            </Text>
           </View>
           <View style={styles.detailCard}>
             <Text style={styles.label}>Distance</Text>
@@ -142,7 +171,9 @@ export default function CounterOffers() {
             <Text style={styles.productsTitle}>Produits :</Text>
             {item.produits.map((prod, index) => (
               <View key={index} style={styles.productCard}>
-                <Text style={styles.productText}>• {prod.libelle} ({prod.quantite} unités)</Text>
+                <Text style={styles.productText}>
+                  • {prod.libelle} ({prod.quantite} unités)
+                </Text>
               </View>
             ))}
           </View>
@@ -171,10 +202,12 @@ export default function CounterOffers() {
     <View style={styles.container}>
       <FlatList
         data={counterOffers}
-        keyExtractor={item => item.id.toString()}
+        keyExtractor={(item) => item.id.toString()}
         renderItem={renderItem}
         contentContainerStyle={{ padding: 16, paddingBottom: 100 }}
-        ListEmptyComponent={<Text style={styles.emptyText}>Aucune contre-offre reçue</Text>}
+        ListEmptyComponent={
+          <Text style={styles.emptyText}>Aucune contre-offre reçue</Text>
+        }
       />
     </View>
   );
@@ -235,7 +268,13 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     alignItems: 'center',
   },
-  priceCard: { flex: 1, backgroundColor: '#fff0e0', padding: 10, borderRadius: 8, alignItems: 'center' },
+  priceCard: {
+    flex: 1,
+    backgroundColor: '#fff0e0',
+    padding: 10,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
   label: { fontWeight: 'bold', color: '#555', marginBottom: 4 },
   value: { color: '#000' },
   emptyText: { textAlign: 'center', marginTop: 40, fontSize: 16, color: '#999' },

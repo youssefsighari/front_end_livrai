@@ -22,7 +22,6 @@ import OtpVerification from './auth/screens/OtpVerification';
 import ResetPassword from './auth/screens/ResetPassword';
 
 // écrans login / client
-
 import LoginScreen from './auth/login';
 import StepsStack from './StepsStack';
 import ClientActivities from './client/Activities';
@@ -30,11 +29,13 @@ import AccountScreen from './client/Profil';
 
 // écrans agent
 import AgentHome from './agent/home';
+import Profil1 from './agent/Profil1';
 import AgentActivities from './agent/Activities1/index';
 import ModifyOffer from './agent/Activities1/ModifyOffer';
 
-
-
+// écran Chat
+import ChatScreen from './services/ChatScreen';
+import ConversationsList from './services/ConversationsList';
 
 
 // Root Stack
@@ -96,7 +97,7 @@ function MainTabs() {
   // ─── 2) Installation des handlers de notification (toujours actifs) ───
   React.useEffect(() => {
     // Foreground
-    const unsubscribe = messaging().onMessage(async remoteMessage => {
+    const unsubscribe = messaging().onMessage(async (remoteMessage) => {
       try {
         await notifee.displayNotification({
           title: remoteMessage.notification?.title,
@@ -109,7 +110,7 @@ function MainTabs() {
     });
 
     // Background
-    messaging().setBackgroundMessageHandler(async remoteMessage => {
+    messaging().setBackgroundMessageHandler(async (remoteMessage) => {
       try {
         await notifee.displayNotification({
           title: remoteMessage.notification?.title,
@@ -128,7 +129,7 @@ function MainTabs() {
 
   // ─── Récupération du rôle pour navigations ───
   React.useEffect(() => {
-    AsyncStorage.getItem('role').then(r => setRole(r));
+    AsyncStorage.getItem('role').then((r) => setRole(r));
   }, []);
 
   if (role === null) {
@@ -150,6 +151,7 @@ function MainTabs() {
             let iconName = '';
             if (route.name === 'Home') iconName = 'home-outline';
             if (route.name === 'Activité') iconName = 'basket-outline';
+            if (route.name === 'ConversationsList') iconName = 'chatbubble-outline';
             if (route.name === 'Account') iconName = 'person-outline';
             return <Ionicons name={iconName} size={size} color={color} />;
           },
@@ -161,6 +163,7 @@ function MainTabs() {
       >
         <Tab.Screen name="Home" component={StepsStack} />
         <Tab.Screen name="Activité" component={ClientActivities} />
+        <Tab.Screen name="ConversationsList" component={ConversationsList} />
         <Tab.Screen name="Account" component={AccountScreen} />
       </Tab.Navigator>
     );
@@ -174,7 +177,16 @@ function MainTabs() {
         headerShown: false,
         tabBarShowLabel: true,
         tabBarIcon: ({ color, size }) => {
-          const iconName = route.name === 'Home' ? 'home-outline' : 'basket-outline';
+          let iconName = '';
+          if (route.name === 'Home') {
+            iconName = 'home-outline';
+          } else if (route.name === 'Activité') {
+            iconName = 'basket-outline';
+          } else if (route.name === 'ConversationsList') {
+            iconName = 'chatbubble-outline';
+          } else if (route.name === 'Account') {
+            iconName = 'person-outline';
+          }
           return <Ionicons name={iconName} size={size} color={color} />;
         },
         tabBarActiveTintColor: '#fff',
@@ -185,23 +197,32 @@ function MainTabs() {
     >
       <Tab.Screen name="Home" component={AgentHome} />
       <Tab.Screen name="Activité" component={AgentStackScreen} />
-
+      <Tab.Screen name="ConversationsList" component={ConversationsList} />
+      <Tab.Screen
+        name="Account"
+        component={Profil1}
+        options={{ tabBarLabel: 'Mon Compte' }}
+      />
     </Tab.Navigator>
   );
 }
 
-
 export default function App() {
   useEffect(() => {
     GoogleSignin.configure({
-      webClientId: '863480903786-s1ukfap7tnio77ij0grkvfi2ikqkb3d5.apps.googleusercontent.com',
+      webClientId:
+        '863480903786-s1ukfap7tnio77ij0grkvfi2ikqkb3d5.apps.googleusercontent.com',
       offlineAccess: false,
       scopes: ['profile', 'email'],
     });
   }, []);
+
   return (
     <NavigationContainer>
-      <RootStack.Navigator initialRouteName="Welcome" screenOptions={{ headerShown: false }}>
+      <RootStack.Navigator
+        initialRouteName="Welcome"
+        screenOptions={{ headerShown: false }}
+      >
         <RootStack.Screen name="Login" component={LoginScreen} />
         <RootStack.Screen name="MainTabs" component={MainTabs} />
         <RootStack.Screen name="Welcome" component={WelcomeScreen} />
@@ -210,6 +231,8 @@ export default function App() {
         <RootStack.Screen name="ForgotPassword" component={ForgotPassword} />
         <RootStack.Screen name="OtpVerification" component={OtpVerification} />
         <RootStack.Screen name="ResetPassword" component={ResetPassword} />
+        <RootStack.Screen name="Chat" component={ChatScreen} />
+        <RootStack.Screen name="ConversationsList" component={ConversationsList} />
       </RootStack.Navigator>
     </NavigationContainer>
   );

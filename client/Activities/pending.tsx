@@ -11,17 +11,20 @@ import axios from 'axios';
 import { useFocusEffect } from '@react-navigation/native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+type Produit = {
+  libelle: string;
+  quantite: number;
+};
 
-
-type Produit = { libelle: string; quantite: number };
 type Offre = {
   id: number;
   departure: string;
   arrival: string;
+  title: string;
   status?: string;
-  delivery_date?: string;
+  deliveryDate?: string;     // camelCase, tel que renvoyé par l’API
   category?: string;
-  total_distance?: number;
+  totalDistance?: string;    // camelCase, tel que renvoyé par l’API ("505" dans l’exemple)
   produits: Produit[];
 };
 
@@ -37,10 +40,19 @@ export default function Pending() {
         return;
       }
       const userId = storedId;
+
+      // Appel GET vers l’API “offres-pending”
       const resp = await axios.get<Offre[]>(
-         `http://172.20.10.3:3000/api/offres/offres-pending/${userId}`
+        `http://192.168.1.14:3000/api/offres/offres-pending/${userId}`
       );
-      const data = resp.data.map(o => ({ ...o, produits: o.produits || [] }));
+      console.log('→ payload API :', resp.data);
+
+      // Si “produits” peut être absent, on le remplace par un tableau vide
+      const data = resp.data.map(o => ({
+        ...o,
+        produits: o.produits || [],
+      }));
+
       setOffres(data);
     } catch (e) {
       console.error('Erreur récupération offres pending :', e);
@@ -59,13 +71,15 @@ export default function Pending() {
 
   const renderItem = ({ item }: { item: Offre }) => {
     const isExpanded = item.id === expandedId;
+
     return (
       <TouchableOpacity
         style={styles.card}
         onPress={() => handleToggleExpand(item.id)}
       >
+        {/* Ligne principale : titre, trajet et statut */}
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text style={styles.orderId}>ORD~{item.id}</Text>
+          <Text style={styles.orderId}>{item.title}</Text>
           <View style={styles.routeContainer}>
             <Text style={styles.city}>{item.departure}</Text>
             <Text style={styles.arrow}>▼</Text>
@@ -78,9 +92,9 @@ export default function Pending() {
           </View>
         </View>
 
+        {/* Détails dépliables */}
         {isExpanded && (
           <View style={styles.detailsGrid}>
-            {/* Détails de l’offre */}
             <View style={styles.row}>
               <View style={styles.detailCard}>
                 <Text style={styles.label}>Departure</Text>
@@ -96,8 +110,8 @@ export default function Pending() {
               <View style={styles.detailCard}>
                 <Text style={styles.label}>Delivery Date</Text>
                 <Text style={styles.value}>
-                  {item.delivery_date
-                    ? item.delivery_date.split('T')[0]
+                  {item.deliveryDate
+                    ? item.deliveryDate.split('T')[0]
                     : 'N/A'}
                 </Text>
               </View>
@@ -113,7 +127,9 @@ export default function Pending() {
               <View style={styles.detailCard}>
                 <Text style={styles.label}>Total Distance</Text>
                 <Text style={styles.value}>
-                  {item.total_distance ?? 'N/A'}
+                  {item.totalDistance != null
+                    ? item.totalDistance
+                    : 'N/A'}
                 </Text>
               </View>
             </View>
@@ -138,10 +154,7 @@ export default function Pending() {
 
   return (
     <View style={styles.container}>
-      {/* En-tête commun */}
-     
-
-      {/* Liste des offres pending */}
+      {/* Liste des offres « pending » */}
       <FlatList
         data={offres}
         keyExtractor={item => item.id.toString()}
@@ -164,21 +177,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#fff',
-  },
-
-  header: {
-    backgroundColor: '#005fa3',
-    paddingTop: 50,
-    paddingBottom: 20,
-    paddingHorizontal: 20,
-    borderBottomLeftRadius: 20,
-    borderBottomRightRadius: 20,
-    alignItems: 'center',
-  },
-  headerTitle: {
-    color: '#fff',
-    fontSize: 22,
-    fontWeight: 'bold',
   },
 
   card: {

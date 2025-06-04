@@ -33,21 +33,21 @@ export default function Home() {
   const [showAllNew, setShowAllNew] = useState(false);
   const [showAllPropositions, setShowAllPropositions] = useState(false);
 
-  const fetchAllOffers = useCallback(async () => {
-    try {
-        const userId = '6';
+ const fetchAllOffers = useCallback(async () => {
+  try {
+    const userId = await AsyncStorage.getItem('user_id');
+    if (!userId) return;
+    const [offresRes, confirmedRes] = await Promise.all([
+      axios.get<Offre[]>(`http://192.168.1.14:3000/api/offres/offres-agent/${userId}`),
+      axios.get<Offre[]>(`http://192.168.1.14:3000/api/offres/mes-offres-acceptees/armateur/${userId}`),
+    ]);
+    setOffres(offresRes.data);
+    setConfirmedOffers(confirmedRes.data);
+  } catch (error) {
+    console.error('❌ Erreur lors du chargement des offres :', error);
+  }
+}, []);
 
-      const [offresRes, confirmedRes] = await Promise.all([
-        axios.get<Offre[]>(`http://172.20.10.3:3000/api/offres/offres-agent/${userId}`),
-        axios.get<Offre[]>(`http://172.20.10.3:3000/api/offres/mes-offres-acceptees/armateur/${userId}`),
-      ]);
-
-      setOffres(offresRes.data);
-      setConfirmedOffers(confirmedRes.data);
-    } catch (error) {
-      console.error('❌ Erreur lors du chargement des offres :', error);
-    }
-  }, []);
 
   useEffect(() => {
     fetchAllOffers();

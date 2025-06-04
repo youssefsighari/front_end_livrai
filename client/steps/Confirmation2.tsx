@@ -74,7 +74,7 @@ export default function Confirmation2() {
 
       // ─── 1) Créer l'ordre PayPal via votre backend ───
       const { data } = await axios.post(
-        'http://172.20.10.3:3000/api/payments/create-payment'
+        'http://192.168.1.14:3000/api/payments/create-payment'
       );
       const paypalOrderId = data.id;
 
@@ -92,7 +92,7 @@ export default function Confirmation2() {
 
       // ─── 4) Créer l’offre dans la base de données ───
       const offreRes = await axios.post(
-        'http://172.20.10.3:3000/api/offres',
+        'http://192.168.1.14:3000/api/offres',
         {
           user_id:        userId,
           departure,
@@ -108,7 +108,7 @@ export default function Confirmation2() {
 
       // ─── 5) Insérer les produits associés ───
       await axios.post(
-        'http://172.20.10.3:3000/api/produits',
+        'http://192.168.1.14:3000/api/produits',
         {
           offre_id: offreId,
           produits: parsedProducts.map(p => ({

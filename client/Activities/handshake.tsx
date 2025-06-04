@@ -19,6 +19,7 @@ type Offre = {
   id: number;
   departure: string;
   arrival: string;
+  title: string;
   delivery_date?: string;
   total_distance?: number;
   label: string;
@@ -40,7 +41,7 @@ export default function Handshake() {
       }
       const userId = storedId;
       const response = await axios.get<Offre[]>(
-        `http://172.20.10.3:3000/api/offres/mes-offres-acceptees/${userId}`
+        `http://192.168.1.14:3000/api/offres/mes-offres-acceptees/${userId}`
       );
       const data = response.data.map(o => ({ ...o, produits: o.produits || [] }));
       setOffers(data);
@@ -64,7 +65,7 @@ export default function Handshake() {
     return (
       <TouchableOpacity style={styles.card} onPress={() => handleToggleExpand(item.id)}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-          <Text style={styles.orderId}>O~{item.id}</Text>
+          <Text style={styles.orderId}>{item.title}</Text>
 
           <View style={styles.routeContainer}>
             <Text style={styles.city}>{item.departure}</Text>

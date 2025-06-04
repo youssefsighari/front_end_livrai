@@ -2,7 +2,7 @@
 export type Coord = { latitude: number; longitude: number };
 export type RootStackParamList = {
   Steps: undefined;
-  Step1: undefined; 
+  Step1: undefined;
   Step2: {
     departure: string;
     departureCoord: { latitude: number; longitude: number };
@@ -13,62 +13,70 @@ export type RootStackParamList = {
     arrival: string;
     arrivalCoord: { latitude: number; longitude: number };
   };
-   Step4: {
-    departure:      string;
+  Step4: {
+    departure: string;
     departureCoord: Coord;
-    arrival:        string;
-    arrivalCoord:   Coord;
-    title:          string;
-    category:       string;
-    products:       string;    // JSON.stringify(products)
-    distance:       string;
+    arrival: string;
+    arrivalCoord: Coord;
+    title: string;
+    category: string;
+    products: string;    // JSON.stringify(products)
+    distance: string;
+    deliveryDate: string;
   };
 
   Confirmation1: {
-    departure:      string;
+    departure: string;
     departureCoord: Coord;
-    arrival:        string;
-    arrivalCoord:   Coord;
-    title:          string;
-    category:       string;
-    products:       { label: string; quantity: number }[];
-    distance:       string;
+    arrival: string;
+    arrivalCoord: Coord;
+    title: string;
+    category: string;
+    products: { label: string; quantity: number }[];
+    distance: string;
+    deliveryDate: string;
   };
 
   Confirmation2: {
-    departure:      string;
+    departure: string;
     departureCoord: Coord;
-    arrival:        string;
-    arrivalCoord:   Coord;
-    title:          string;
-    category:       string;
-    products:       { label: string; quantity: number }[];
-    distance:       string;
+    arrival: string;
+    arrivalCoord: Coord;
+    title: string;
+    category: string;
+    products: { label: string; quantity: number }[];
+    distance: string;
+    deliveryDate: string;
   };
 
   Confirmation3: undefined;
 
   WelcomeScreen: undefined;
-  Register:  { role: string };
-  Login:     undefined;
+  Register: { role: string };
+  Login: undefined;
+
+
+   Chat: {
+    conversationId: number;
+    senderId:       number;
+  };
 };
 
 export type MarkerType = {
-    latitude: number;
-    longitude: number;
-  };
-  
-  export type GooglePlaceData = {
-    place_id: string;
-    description: string;
-  };
-  
-  export type GooglePlaceDetail = {
-    geometry: {
-      location: {
-        lat: number;
-        lng: number;
-      };
+  latitude: number;
+  longitude: number;
+};
+
+export type GooglePlaceData = {
+  place_id: string;
+  description: string;
+};
+
+export type GooglePlaceDetail = {
+  geometry: {
+    location: {
+      lat: number;
+      lng: number;
     };
   };
-  
+};

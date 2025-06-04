@@ -17,6 +17,7 @@ import MapView, { Marker, Polyline } from 'react-native-maps';
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native';
 import type { RootStackParamList } from '../../types';
 import { StackNavigationProp } from '@react-navigation/stack';
+import DateTimePicker from '@react-native-community/datetimepicker';
 
 
 type Step3NavProp = StackNavigationProp<RootStackParamList, 'Step3'>;
@@ -38,13 +39,21 @@ export default function Step3() {
     const [toMarker, setToMarker] = useState<Coordinates | null>(null);
     const [routeCoords, setRouteCoords] = useState<Coordinates[]>([]);
     const [distance, setDistance] = useState<string>('');
-
+    const [deliveryDate, setDeliveryDate] = useState<Date>(new Date());
+    const [showDatePicker, setShowDatePicker] = useState(false);
     // états formulaire
     const [title, setTitle] = useState('');
     const [category, setCategory] = useState('');
     const [products, setProducts] = useState<{ label: string; quantity: number }[]>([
         { label: '', quantity: 1 },
     ]);
+
+    const onChangeDate = (event: any, selectedDate?: Date) => {
+        setShowDatePicker(false);
+        if (selectedDate) {
+            setDeliveryDate(selectedDate);
+        }
+    };
 
     // animation bottom‐sheet lors du clavier
     useEffect(() => {
@@ -242,9 +251,9 @@ export default function Step3() {
 
             <Animated.View style={[styles.sheet, { transform: [{ translateY: bottomSheetY }] }]}>
                 <View style={styles.header}>
-        
-        <Text style={styles.title}>Planifiez votre offre</Text>
-    </View>
+
+                    <Text style={styles.title}>Planifiez votre offre</Text>
+                </View>
 
                 <ScrollView
                     style={{ flex: 1 }}
@@ -266,6 +275,30 @@ export default function Step3() {
                         value={category}
                         onChangeText={setCategory}
                     />
+
+                    <Text style={styles.label}>Date Livraison souhaitée</Text>
+                    <TouchableOpacity
+                        style={styles.dateInput}
+                        onPress={() => setShowDatePicker(true)}
+                        activeOpacity={0.7}
+                    >
+                        <Text style={{ color: deliveryDate ? '#000' : '#888', fontSize: 16 }}>
+                            {deliveryDate
+                                ? deliveryDate.toLocaleDateString('fr-FR')
+                                : 'Entrez une date'}
+                        </Text>
+                        <Text style={styles.calendarIcon}>📅</Text>
+                    </TouchableOpacity>
+
+                    {showDatePicker && (
+                        <DateTimePicker
+                            value={deliveryDate}
+                            mode="date"
+                            display="default"
+                            onChange={onChangeDate}
+                        />
+                    )}
+
 
                     <View style={styles.cardHeader}>
                         <Text style={styles.cardTitle}>Liste des produits</Text>
@@ -321,7 +354,7 @@ export default function Step3() {
                     <Text style={styles.nextBtnText}>Next</Text>
                 </TouchableOpacity>
             </Animated.View>
-        </View>
+        </View >
     );
 }
 
@@ -424,5 +457,20 @@ const styles = StyleSheet.create({
         color: '#fff',
         fontSize: 16,
         fontWeight: '600',
+    },
+
+    dateInput: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#ccc',
+        borderRadius: 10,
+        paddingHorizontal: 10,
+        height: 50,
+    },
+    calendarIcon: {
+        fontSize: 20,
+        color: '#0077b6',
     },
 });

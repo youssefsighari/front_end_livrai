@@ -18,11 +18,10 @@ type Step4NavProp   = StackNavigationProp<RootStackParamList, 'Step4'>;
 
 const { height } = Dimensions.get('window');
 
-
 export default function Step4() {
-    const navigation = useNavigation<Step4NavProp>();
+  const navigation = useNavigation<Step4NavProp>();
+  const route      = useRoute<Step4RouteProp>();
 
-  const route = useRoute<Step4RouteProp>();
   const {
     departure,
     departureCoord,
@@ -32,30 +31,34 @@ export default function Step4() {
     category,
     distance,
     products,
+    deliveryDate, // on récupère la chaîne que Step3 a envoyée
   } = route.params;
+
+  // Sécurité : si jamais deliveryDate est undefined, on prend la date actuelle
+  const displayDate = deliveryDate
+    ? new Date(deliveryDate)
+    : new Date();
 
   const parsedProducts: { label: string; quantity: number }[] =
     typeof products === 'string' ? JSON.parse(products) : [];
 
-    const goToConfirmation = () => {
-        navigation.navigate('Confirmation1', {
-          departure,
-          departureCoord,    // ← ajoutez ceci
-          arrival,
-          arrivalCoord,      // ← et ceci
-          title,
-          category,
-          products: parsedProducts,
-          distance,
-        });
-      };
-      
+  const goToConfirmation = () => {
+    navigation.navigate('Confirmation1', {
+      departure,
+      departureCoord,
+      arrival,
+      arrivalCoord,
+      title,
+      category,
+      products: parsedProducts,
+      distance,
+      deliveryDate, // on re-passe la même chaîne ISO
+    });
+  };
 
   return (
     <View style={styles.container}>
-      {/* entête bleu */}
       <View style={styles.headerBackground} />
-
       <Text style={styles.pageTitle}>Planifiez votre offre</Text>
 
       <View style={styles.card}>
@@ -67,16 +70,25 @@ export default function Step4() {
             <Text style={styles.gridLabel}>Departure</Text>
             <Text style={styles.gridValue}>{departure}</Text>
           </View>
+
           <View style={styles.gridItem}>
             <Ionicons name="navigate-outline" size={24} color="#0077b6" />
             <Text style={styles.gridLabel}>Destination</Text>
             <Text style={styles.gridValue}>{arrival}</Text>
           </View>
-          
+
           <View style={styles.gridItem}>
             <Ionicons name="map-outline" size={24} color="#0077b6" />
             <Text style={styles.gridLabel}>Total Distance</Text>
             <Text style={styles.gridValue}>{distance}</Text>
+          </View>
+
+          <View style={styles.gridItem}>
+            <Ionicons name="calendar-outline" size={24} color="#0077b6" />
+            <Text style={styles.gridLabel}>Livraison le</Text>
+            <Text style={styles.gridValue}>
+              {displayDate.toLocaleDateString('fr-FR')}
+            </Text>
           </View>
         </View>
 
@@ -90,9 +102,7 @@ export default function Step4() {
                 <View style={styles.productCard}>
                   <View style={styles.productRow}>
                     <Ionicons name="cube-outline" size={18} color="#0077b6" />
-                    <Text style={styles.productText}>
-                      Libellé : {item.label}
-                    </Text>
+                    <Text style={styles.productText}>Libellé : {item.label}</Text>
                   </View>
                   <View style={styles.productRow}>
                     <Ionicons name="layers-outline" size={18} color="#0077b6" />
@@ -112,15 +122,9 @@ export default function Step4() {
         </View>
       </View>
 
-      <TouchableOpacity
-  style={styles.sendButton}
-  onPress={goToConfirmation}
->
-  <Text style={styles.sendButtonText}>Next</Text>
-</TouchableOpacity>
-
-
-     
+      <TouchableOpacity style={styles.sendButton} onPress={goToConfirmation}>
+        <Text style={styles.sendButtonText}>Next</Text>
+      </TouchableOpacity>
     </View>
   );
 }
