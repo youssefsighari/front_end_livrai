@@ -41,7 +41,7 @@ export default function ChatScreen({ route }) {
   const fetchMessages = async () => {
     try {
       const response = await fetch(
-        `http://192.168.1.14:3000/conversations/${conversationId}/messages`
+        `http://192.168.1.25:3000/conversations/${conversationId}/messages`
       );
       const data = await response.json();
       setMessages(data);

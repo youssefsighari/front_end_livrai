@@ -1,5 +1,5 @@
 // Step1.tsx
-import React, { useRef, useState } from 'react';
+/*import React, { useRef, useState } from 'react';
 import 'react-native-get-random-values';
 import {
   View,
@@ -144,3 +144,4 @@ const styles = StyleSheet.create({
   nextBtnDisabled: { backgroundColor: '#aac' },
   nextBtnText: { color: '#fff', fontWeight: '600' },
 });
+*/

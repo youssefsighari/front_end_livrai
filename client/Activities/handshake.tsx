@@ -41,7 +41,7 @@ export default function Handshake() {
       }
       const userId = storedId;
       const response = await axios.get<Offre[]>(
-        `http://192.168.1.14:3000/api/offres/mes-offres-acceptees/${userId}`
+        `http://192.168.100.180:3000/api/offres/mes-offres-acceptees/${userId}`
       );
       const data = response.data.map(o => ({ ...o, produits: o.produits || [] }));
       setOffers(data);

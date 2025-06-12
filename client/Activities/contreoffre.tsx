@@ -52,7 +52,7 @@ export default function CounterOffers() {
       // stocké en chaîne de caractères, l’API attend seulement une string dans l’URL
       const userId = storedId;
       const response = await axios.get<CounterOffer[]>(
-        `http://192.168.1.14:3000/api/contre-offres/pending/${userId}`
+        `http://192.168.1.25:3000/api/contre-offres/pending/${userId}`
       );
       setCounterOffers(response.data);
     } catch (error) {
@@ -68,16 +68,13 @@ export default function CounterOffers() {
         const userId = storedId ? Number(storedId) : NaN;
 
         const response = await axios.post(
-          `http://192.168.1.14:3000/api/contre-offres/${counterOfferId}/accept`
+          `http://192.168.1.25:3000/api/contre-offres/${counterOfferId}/accept`
         );
 
         if (response.status === 200 && response.data.conversationId) {
           Alert.alert('✅ Offre acceptée avec succès !');
 
-          navigation.navigate('ChatScreen', {
-            conversationId: response.data.conversationId,
-            senderId: userId,
-          } as any);
+            navigation.navigate('ConversationsList');
 
           // Raffraîchit la liste des contre‐offres
           fetchCounterOffers();
@@ -97,7 +94,7 @@ export default function CounterOffers() {
     async (counterOfferId: number) => {
       try {
         const response = await axios.delete(
-          `http://192.168.1.14:3000/api/contre-offres/${counterOfferId}`
+          `http://192.168.1.25:3000/api/contre-offres/${counterOfferId}`
         );
         if (response.status === 200) {
           Alert.alert('❌ Contre-offre déclinée avec succès');

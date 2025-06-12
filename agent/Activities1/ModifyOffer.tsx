@@ -45,7 +45,7 @@ export default function ModifyOffer() {
       return;
     }
 
-    const response = await axios.post('http://192.168.1.14:3000/api/contre-offres', {
+    const response = await axios.post('http://192.168.1.25:3000/api/contre-offres', {
       armateur_id: armateur_id_num,
       offre_id: offre_id_num,
       modified_price: modified_price_num,

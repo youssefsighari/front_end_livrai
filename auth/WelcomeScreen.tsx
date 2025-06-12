@@ -46,7 +46,7 @@ export default function WelcomeScreen() {
 
         <TouchableOpacity
           style={styles.registerButton}
-          onPress={() => navigation.navigate('ChooseRole')}
+          //onPress={() => navigation.navigate('ChooseRole')}
         >
           <Text style={styles.registerText}>Register</Text>
         </TouchableOpacity>

@@ -38,8 +38,8 @@ export default function Home() {
     const userId = await AsyncStorage.getItem('user_id');
     if (!userId) return;
     const [offresRes, confirmedRes] = await Promise.all([
-      axios.get<Offre[]>(`http://192.168.1.14:3000/api/offres/offres-agent/${userId}`),
-      axios.get<Offre[]>(`http://192.168.1.14:3000/api/offres/mes-offres-acceptees/armateur/${userId}`),
+      axios.get<Offre[]>(`http://192.168.100.180:3000/api/offres/offres-agent/${userId}`),
+      axios.get<Offre[]>(`http://192.168.100.180:3000/api/offres/mes-offres-acceptees/armateur/${userId}`),
     ]);
     setOffres(offresRes.data);
     setConfirmedOffers(confirmedRes.data);

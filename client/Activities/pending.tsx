@@ -43,7 +43,7 @@ export default function Pending() {
 
       // Appel GET vers l’API “offres-pending”
       const resp = await axios.get<Offre[]>(
-        `http://192.168.1.14:3000/api/offres/offres-pending/${userId}`
+        `http://172.20.10.4:3000/api/offres/offres-pending/${userId}`
       );
       console.log('→ payload API :', resp.data);
 

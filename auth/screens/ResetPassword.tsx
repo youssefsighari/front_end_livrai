@@ -52,7 +52,7 @@ export default function ResetPassword() {
       return;
     }
     try {
-      const response = await fetch('http://192.168.1.32:5000/reset-password', {
+      const response = await fetch('http://192.168.100.184:3000/api/otp/reset-password', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ phone, newPassword }),

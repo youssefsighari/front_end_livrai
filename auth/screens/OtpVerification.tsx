@@ -48,7 +48,7 @@ export default function OtpVerificationScreen() {
     }
 
     try {
-      const resp = await fetch('http://192.168.1.32:5000/verify-otp', {
+      const resp = await fetch('http://192.168.100.184:3000/api/otp/verify-otp', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ phone, otp: code }),

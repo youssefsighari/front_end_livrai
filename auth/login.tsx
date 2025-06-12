@@ -43,7 +43,7 @@ export default function LoginScreen() {
     setLoading(true);
     try {
       // 1) Appel à l’API login
-      const resp = await fetch('http://192.168.1.14:3000/api/auth/login', {
+      const resp = await fetch('http://192.168.1.25:3000/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ phone, password }),

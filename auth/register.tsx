@@ -59,7 +59,7 @@ export default function Register() {
     try {
       // 1) Appel au backend
       const resp = await axios.post(
-        'http://192.168.1.14:3000/api/auth/register',
+        'http://192.168.1.25:3000/api/auth/register', 
         { username, phone, password, role }
       );
 

@@ -25,7 +25,7 @@ export default function ConversationsList() {
       }
       const userId = Number(storedId);
       const response = await axios.get(
-        `http://192.168.1.14:3000/api/conversations/user/${userId}`
+        `http://192.168.1.25:3000/api/conversations/user/${userId}`
       );
       setConversations(response.data);
 

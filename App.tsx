@@ -14,29 +14,71 @@ import messaging from '@react-native-firebase/messaging';
 import notifee, { AndroidImportance } from '@notifee/react-native';
 // FIN AJOUTS
 
-import WelcomeScreen from './auth/WelcomeScreen';
-import ChooseRole from './auth/ChooseRole';
-import Register from './auth/register';
-import ForgotPassword from './auth/screens/ForgotPassword';
-import OtpVerification from './auth/screens/OtpVerification';
-import ResetPassword from './auth/screens/ResetPassword';
 
-// écrans login / client
-import LoginScreen from './auth/login';
-import StepsStack from './StepsStack';
+
+
+//import ForgotPassword from './auth/screens/ForgotPassword';
+//import OtpVerification from './auth/screens/OtpVerification';
+
+
+
+import LoginScreen from './src/auth/screens/LoginScreen'; 
+import ChooseRoleScreen from './src/auth/screens/ChooseRoleScreen';
+import WelcomeScreen from './src/auth/screens/WelcomeScreen';
+import RegisterScreen from './src/auth/screens/RegisterScreen';
+import ForgotPasswordScreen from './src/auth/screens/ForgotPasswordScreen'; 
+import OtpVerificationScreen from './src/auth/screens/OtpVerificationScreen'; 
+import ResetPasswordScreen from './src/auth/screens/ResetPasswordScreen';
+import Step1Screen from './src/agent/steps/screens/Step1Screen';
+import Step2Screen from './src/agent/steps/screens/Step2Screen';
+import Step3Screen from './src/agent/steps/screens/Step3Screen';
+import Step4Screen from './src/agent/steps/screens/Step4Screen';
+import Confirmation1Screen from './src/agent/steps/screens/Confirmation1Screen';
+import Confirmation2Screen from './src/agent/steps/screens/Confirmation2Screen';
+import Confirmation3Screen from './src/agent/steps/screens/Confirmation3Screen';
+import ProfileScreen from './src/agent/profil/screens/ProfileScreen';
+
+
+
+import HomeScreen from './src/armateur/home/screens/HomeScreen';
+import ArmateurActivities from './src/armateur/Activities1/index';
+import ModifyOfferScreen    from './src/armateur/Activities1/screens/ModifyOfferScreen';
+
+
+
+
 import ClientActivities from './client/Activities';
 import AccountScreen from './client/Profil';
+
+import Activities from './src/agent/Activities'
+
 
 // écrans agent
 import AgentHome from './agent/home';
 import Profil1 from './agent/Profil1';
 import AgentActivities from './agent/Activities1/index';
 import ModifyOffer from './agent/Activities1/ModifyOffer';
+import Activities1 from './agent/Activities1/index';
 
 // écran Chat
 import ChatScreen from './services/ChatScreen';
 import ConversationsList from './services/ConversationsList';
 
+const StepStack = createStackNavigator();
+function StepStackScreen() {
+  return (
+    <StepStack.Navigator screenOptions={{ headerShown: false }}>
+      <StepStack.Screen name="Step1" component={Step1Screen} />
+      <StepStack.Screen name="Step2" component={Step2Screen} />
+      <StepStack.Screen name="Step3" component={Step3Screen} />
+      <StepStack.Screen name="Step4" component={Step4Screen} />
+      <StepStack.Screen name="Confirmation1" component={Confirmation1Screen} />
+      <StepStack.Screen name="Confirmation2" component={Confirmation2Screen} />
+      <StepStack.Screen name="Confirmation3" component={Confirmation3Screen} />
+      
+    </StepStack.Navigator>
+  );
+}
 
 // Root Stack
 const RootStack = createStackNavigator();
@@ -50,6 +92,15 @@ function AgentStackScreen() {
     <AgentStack.Navigator screenOptions={{ headerShown: false }}>
       <AgentStack.Screen name="AgentActivities" component={AgentActivities} />
       <AgentStack.Screen name="AgentModifyOffer" component={ModifyOffer} />
+    </AgentStack.Navigator>
+  );
+}
+
+function ArmateurStackScreen() {
+  return (
+    <AgentStack.Navigator screenOptions={{ headerShown: false }}>
+      <AgentStack.Screen name="ArmateurActivities" component={ArmateurActivities} />
+      <AgentStack.Screen name="ModifyOfferScreen" component={ModifyOfferScreen} />
     </AgentStack.Navigator>
   );
 }
@@ -161,10 +212,10 @@ function MainTabs() {
           tabBarLabelStyle: styles.tabLabel,
         })}
       >
-        <Tab.Screen name="Home" component={StepsStack} />
-        <Tab.Screen name="Activité" component={ClientActivities} />
+        <Tab.Screen name="Home" component={StepStackScreen} />
+        <Tab.Screen name="Activité" component={Activities} />
         <Tab.Screen name="ConversationsList" component={ConversationsList} />
-        <Tab.Screen name="Account" component={AccountScreen} />
+        <Tab.Screen name="Account" component={ProfileScreen} />
       </Tab.Navigator>
     );
   }
@@ -195,13 +246,13 @@ function MainTabs() {
         tabBarLabelStyle: styles.tabLabel,
       })}
     >
-      <Tab.Screen name="Home" component={AgentHome} />
-      <Tab.Screen name="Activité" component={AgentStackScreen} />
+      <Tab.Screen name="Home" component={HomeScreen} />
+      <Tab.Screen name="Activité" component={ArmateurStackScreen} />
       <Tab.Screen name="ConversationsList" component={ConversationsList} />
       <Tab.Screen
         name="Account"
         component={Profil1}
-        options={{ tabBarLabel: 'Mon Compte' }}
+        options={{ tabBarLabel: 'Profil' }}
       />
     </Tab.Navigator>
   );
@@ -226,16 +277,16 @@ export default function App() {
         <RootStack.Screen name="Login" component={LoginScreen} />
         <RootStack.Screen name="MainTabs" component={MainTabs} />
         <RootStack.Screen name="Welcome" component={WelcomeScreen} />
-        <RootStack.Screen name="ChooseRole" component={ChooseRole} />
-        <RootStack.Screen name="register" component={Register} />
-        <RootStack.Screen name="ForgotPassword" component={ForgotPassword} />
-        <RootStack.Screen name="OtpVerification" component={OtpVerification} />
-        <RootStack.Screen name="ResetPassword" component={ResetPassword} />
+        <RootStack.Screen name="ChooseRoleScreen" component={ChooseRoleScreen} />
+        <RootStack.Screen name="RegisterScreen" component={RegisterScreen} />
+        <RootStack.Screen name="ForgotPasswordScreen" component={ForgotPasswordScreen} />
+        <RootStack.Screen name="OtpVerificationScreen" component={OtpVerificationScreen} />
+        <RootStack.Screen name="ResetPasswordScreen" component={ResetPasswordScreen} />
         <RootStack.Screen name="Chat" component={ChatScreen} />
         <RootStack.Screen name="ConversationsList" component={ConversationsList} />
       </RootStack.Navigator>
     </NavigationContainer>
-  );
+  );   
 }
 
 const styles = StyleSheet.create({
