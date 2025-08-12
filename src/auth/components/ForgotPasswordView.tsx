@@ -1,4 +1,3 @@
-// src/components/ForgotPasswordView.tsx
 import React from 'react'
 import {
   View, Text, TextInput,

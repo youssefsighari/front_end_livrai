@@ -1,4 +1,3 @@
-// src/components/LoginView.tsx
 import React from 'react';
 import {
   View, Text, TextInput, TouchableOpacity, StyleSheet
@@ -112,9 +111,12 @@ export default function LoginView(props: Props) {
         </TouchableOpacity>
       </View>
 
-      <Text style={styles.footerText}>
-        By continuing, you accept the User agreement and Privacy Policy
-      </Text>
+      <View style={styles.footerWrapper}>
+        <Text style={styles.footerText}>
+          By continuing, you accept the User agreement and Privacy Policy
+        </Text>
+      </View>
+
     </View>
   );
 }
@@ -202,5 +204,16 @@ const styles = StyleSheet.create({
   registerContainer: { flexDirection: 'row', marginVertical: 10 },
   registerText: { color: '#6B7280' },
   registerLink: { color: '#2563EB', fontWeight: 'bold' },
-  footerText: { fontSize: 12, color: '#AAA', textAlign: 'center', marginTop: 20 },
+  footerWrapper: {
+    position: 'absolute',
+    bottom: 20,
+    width: '100%',
+    alignItems: 'center',
+  },
+  footerText: {
+    fontSize: 12,
+    color: '#AAA',
+    textAlign: 'center',
+  },
+
 });

@@ -17,7 +17,7 @@ export type Offre = {
   produits?: { libelle?: string; quantite?: number }[];
 };
 
-const API_BASE = 'http://192.168.1.25:3000/api';
+const API_BASE = 'http://192.168.100.180:3000/api';
 
 export async function fetchPendingOffers(): Promise<Offre[]> {
   const userId = await AsyncStorage.getItem('user_id');

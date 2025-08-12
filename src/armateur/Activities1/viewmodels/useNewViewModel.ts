@@ -1,4 +1,3 @@
-// agent/Activities/useNewViewModel.ts
 import { useEffect, useState, useCallback } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 import { fetchNewOffers, Offre } from '../services/newService';

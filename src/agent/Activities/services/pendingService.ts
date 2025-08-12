@@ -1,4 +1,3 @@
-// src/services/pendingService.ts
 import axios from 'axios'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
@@ -27,7 +26,7 @@ export async function getUserId(): Promise<string | null> {
 
 export async function fetchPendingOffres(userId: string): Promise<Offre[]> {
   const resp = await axios.get<Offre[]>(
-    `http://192.168.1.25:3000/api/offres/offres-pending/${userId}`
+    `http://192.168.100.180:3000/api/offres/offres-pending/${userId}`
   )
   return resp.data.map(o => ({ ...o, produits: o.produits || [] }))
 }

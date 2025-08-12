@@ -1,4 +1,3 @@
-// src/viewmodels/useLoginViewModel.ts
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -9,7 +8,7 @@ import type { Country } from 'react-native-country-picker-modal';
 export const useLoginViewModel = () => {
   const navigation = useNavigation<any>();
 
-  // États
+
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -18,20 +17,18 @@ export const useLoginViewModel = () => {
   const [callingCode, setCallingCode] = useState('216');
   const [pickerVisible, setPickerVisible] = useState(false);
 
-  // Sélecteur de pays
+  
   const onSelectCountry = (country: Country) => {
     setCountryCode(country.cca2);
     setCallingCode(country.callingCode[0]);
   };
 
-  // Toggle visibilité du mot de passe
+  
   const togglePasswordVisibility = () => {
     setShowPassword(v => !v);
     if (!showPassword) setTimeout(() => setShowPassword(false), 5000);
   };
 
-  // Action login
-  // src/viewmodels/useLoginViewModel.ts
 const handleLogin = async () => {
   if (!phone || !password) {
     return Alert.alert('Erreur', 'Veuillez remplir tous les champs');
@@ -47,7 +44,6 @@ const handleLogin = async () => {
       ['phone', user.phone],
     ]);
 
-    // 👉 Redirection conditionnelle selon le rôle
    
       navigation.replace('MainTabs');
     
@@ -60,7 +56,6 @@ const handleLogin = async () => {
 
 
   return {
-    // données & setters
     phone, setPhone,
     password, setPassword,
     showPassword, togglePasswordVisibility,
@@ -68,9 +63,7 @@ const handleLogin = async () => {
     countryCode, callingCode,
     pickerVisible, setPickerVisible,
     onSelectCountry,
-    // actions
     handleLogin,
-    // navigation auxiliaire
     goToForgot: () => navigation.navigate('ForgotPasswordScreen'),
     goToRegister: () => navigation.navigate('ChooseRoleScreen'),
   };

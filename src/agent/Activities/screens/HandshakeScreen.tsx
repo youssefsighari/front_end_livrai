@@ -1,4 +1,3 @@
-// src/screens/HandshakeScreen.tsx
 import React from 'react'
 import { View, StyleSheet } from 'react-native'
 import { useHandshakeViewModel } from '../viewmodels/useHandshakeViewModel'

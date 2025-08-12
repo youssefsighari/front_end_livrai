@@ -10,7 +10,6 @@ import {
 } from 'react-native'
 import MapView, { Marker, Polyline, PROVIDER_GOOGLE } from 'react-native-maps'
 import { GooglePlacesAutocomplete } from 'react-native-google-places-autocomplete'
-import type { GooglePlaceData, GooglePlaceDetail } from 'react-native-google-places-autocomplete'
 import type { Coord } from '../viewmodels/useStep2ViewModel'
 
 const { width, height } = Dimensions.get('window')
@@ -21,7 +20,11 @@ interface Props {
   departureCoord: Coord
   marker: Coord | null
   arrival: string
-  onPlaceSelected: (data: GooglePlaceData, details: GooglePlaceDetail | null) => void
+  routeCoords: Coord[]
+  onPlaceSelected: (
+    data: { description: string },
+    details: { geometry?: { location: { lat: number; lng: number } } } | null
+  ) => void
   onNext: () => void
 }
 
@@ -31,6 +34,7 @@ export default function Step2View({
   departureCoord,
   marker,
   arrival,
+  routeCoords,
   onPlaceSelected,
   onNext,
 }: Props) {
@@ -49,15 +53,28 @@ export default function Step2View({
           latitudeDelta: 0.05,
           longitudeDelta: 0.05,
         }}
+        onMapReady={() => {
+          if (routeCoords.length) {
+            mapRef.current?.fitToCoordinates(routeCoords, {
+              edgePadding: { top: 50, right: 50, bottom: 50, left: 50 },
+              animated: true,
+            })
+          }
+        }}
       >
         <Marker coordinate={departureCoord} />
-        {marker && <Marker coordinate={marker} />}
-        {marker && (
-          <Polyline
-            coordinates={[departureCoord, marker]}
-            strokeColor="#0077b6"
-            strokeWidth={4}
-          />
+        {marker && <Marker coordinate={marker} pinColor="green" />}
+
+        {routeCoords.length > 0 ? (
+          <Polyline coordinates={routeCoords} strokeWidth={4} strokeColor="#0077b6" />
+        ) : (
+          marker && (
+            <Polyline
+              coordinates={[departureCoord, marker]}
+              strokeWidth={4}
+              strokeColor="#0077b6"
+            />
+          )
         )}
       </MapView>
 
@@ -66,9 +83,7 @@ export default function Step2View({
 
         <Text style={styles.label}>Departure</Text>
         <View style={styles.searchInput}>
-          <Text style={[styles.input, { paddingVertical: 10 }]}>
-            {departure}
-          </Text>
+          <Text style={[styles.input, { paddingVertical: 10 }]}>{departure}</Text>
         </View>
 
         <Text style={[styles.label, { marginTop: 16 }]}>Arrival</Text>
@@ -91,10 +106,7 @@ export default function Step2View({
         </View>
 
         <TouchableOpacity
-          style={[
-            styles.nextBtn,
-            (!arrival || !marker) && styles.nextBtnDisabled,
-          ]}
+          style={[styles.nextBtn, (!arrival || !marker) && styles.nextBtnDisabled]}
           disabled={!arrival || !marker}
           onPress={onNext}
         >

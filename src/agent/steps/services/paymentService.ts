@@ -1,6 +1,6 @@
 import axios from 'axios';
 
-const API_BASE = 'http://192.168.1.25:3000/api';
+const API_BASE = 'http://192.168.100.180:3000/api';
 
 export async function createPayPalOrder(): Promise<string> {
   const res = await axios.post(`${API_BASE}/payments/create-payment`);

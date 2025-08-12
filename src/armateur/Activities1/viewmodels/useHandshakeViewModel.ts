@@ -1,4 +1,3 @@
-// agent/Activities/useHandshakeViewModel.ts
 import { useEffect, useState } from 'react';
 import { fetchAcceptedOffers, Offre } from '../services/handshakeService';
 
@@ -10,9 +9,10 @@ export function useHandshakeViewModel() {
     (async () => {
       try {
         const data = await fetchAcceptedOffers();
-        setOffers(data);
+        setOffers(Array.isArray(data) ? data : []);
       } catch (error) {
         console.error('Erreur chargement des offres acceptées :', error);
+        setOffers([]); // évite tout état incohérent
       }
     })();
   }, []);

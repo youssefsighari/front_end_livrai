@@ -1,4 +1,3 @@
-// Confirmation1Screen.tsx
 import React from 'react';
 import Confirmation1View from '../components/Confirmation1View';
 

@@ -1,13 +1,12 @@
-// src/viewmodels/useChooseRoleViewModel.ts
-import { useState } from 'react';
+import { useState } from 'react'; 
 import { Alert } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
 
 export const useChooseRoleViewModel = () => {
-  const [selectedRole, setSelectedRole] = useState<'agent' | 'client' | null>(null);
+  const [selectedRole, setSelectedRole] = useState<'agent' | 'armateur' | null>(null);
   const navigation = useNavigation<any>();
 
-  const handleSelect = (role: 'agent' | 'client') => {
+  const handleSelect = (role: 'agent' | 'armateur') => {
     setSelectedRole(role);
   };
 

@@ -1,4 +1,3 @@
-// src/views/HomeView.tsx
 import React from 'react'
 import {
   View,
@@ -37,14 +36,14 @@ export function HomeView({
       item.view_status === 'new'
         ? styles.newBadge
         : item.view_status === 'pending'
-        ? styles.pendingBadge
-        : styles.handshakeBadge
+          ? styles.pendingBadge
+          : styles.handshakeBadge
     const badgeText =
       item.view_status === 'new'
         ? 'New'
         : item.view_status === 'pending'
-        ? 'Pending'
-        : 'Confirmed'
+          ? 'Pending'
+          : 'Confirmed'
 
     return (
       <TouchableOpacity style={styles.card} onPress={() => toggleExpand(item.id)}>
@@ -59,7 +58,7 @@ export function HomeView({
             <Text style={[styles.statusBadge, badgeStyle]}>{badgeText}</Text>
           </View>
         </View>
-        {isExpanded && <View style={styles.detailsGrid}>{/* Détails ici */}</View>}
+        {isExpanded && <View style={styles.detailsGrid}>{ }</View>}
       </TouchableOpacity>
     )
   }

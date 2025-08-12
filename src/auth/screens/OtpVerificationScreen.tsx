@@ -1,4 +1,3 @@
-// src/screens/OtpVerificationScreen.tsx
 import React from 'react'
 import OtpVerificationView from '../components/OtpVerificationView'
 import { useOtpVerificationViewModel } from '../viewmodels/useOtpVerificationViewModel'

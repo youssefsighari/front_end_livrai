@@ -1,4 +1,3 @@
-// src/screens/PendingScreen.tsx
 import React from 'react'
 import { View, StyleSheet } from 'react-native'
 import { usePendingViewModel } from '../viewmodels/usePendingViewModel'

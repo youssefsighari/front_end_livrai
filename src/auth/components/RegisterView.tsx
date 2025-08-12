@@ -1,4 +1,3 @@
-// src/components/RegisterView.tsx
 import React from 'react';
 import {
     View,
@@ -63,37 +62,37 @@ export default function RegisterView({
             </View>
 
             <Text style={styles.label}>Phone</Text>
-           {/* Champ Phone */}
-<View style={styles.inputWrapper}>
-  <TouchableOpacity
-    style={styles.phonePrefix}
-    onPress={() => setCountryPickerVisible(true)}
-  >
-    <Text style={styles.callingCode}>+{callingCode}</Text>
-  </TouchableOpacity>
+            {/* Champ Phone */}
+            <View style={styles.inputWrapper}>
+                <TouchableOpacity
+                    style={styles.phonePrefix}
+                    onPress={() => setCountryPickerVisible(true)}
+                >
+                    <Text style={styles.callingCode}>+{callingCode}</Text>
+                </TouchableOpacity>
 
-  <TextInput
-    placeholder="Enter your phone number"
-    placeholderTextColor="#888"
-    style={[styles.input, { flex: 1 }]}
-    keyboardType="phone-pad"
-    value={phone}
-    onChangeText={setPhone}
-  />
-</View>
+                <TextInput
+                    placeholder="Enter your phone number"
+                    placeholderTextColor="#888"
+                    style={[styles.input, { flex: 1 }]}
+                    keyboardType="phone-pad"
+                    value={phone}
+                    onChangeText={setPhone}
+                />
+            </View>
 
-{/* On place CountryPicker ici, invisible jusqu’à ouverture */}
-<CountryPicker
-  countryCode={countryCode}
-  withCallingCode
-  withFilter
-  withFlag={false}         // plus aucun drapeau
-  withFlagButton={false}   // désactive tout bouton de drapeau
-  renderFlagButton={() => null}
-  visible={countryPickerVisible}
-  onSelect={onSelectCountry}
-  onClose={() => setCountryPickerVisible(false)}
-/>
+            {}
+            <CountryPicker
+                countryCode={countryCode}
+                withCallingCode
+                withFilter
+                withFlag={false}         
+                withFlagButton={false}  
+                renderFlagButton={() => null}
+                visible={countryPickerVisible}
+                onSelect={onSelectCountry}
+                onClose={() => setCountryPickerVisible(false)}
+            />
 
             <Text style={styles.label}>Password</Text>
             <View style={styles.inputWrapper}>
@@ -199,7 +198,7 @@ const styles = StyleSheet.create({
         marginRight: 5
     },
     button: {
-        backgroundColor: '#1E3A8A',
+        backgroundColor: '#2563EB',
         borderRadius: 25,
         height: 50,
         justifyContent: 'center',

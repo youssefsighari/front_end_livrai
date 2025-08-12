@@ -1,4 +1,3 @@
-// src/viewmodels/useModifyOfferViewModel.ts
 import { useState } from 'react';
 import { Alert } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -16,8 +15,11 @@ export function useModifyOfferViewModel(initialPrice: number, goBack: () => void
       }
       const armateur_id = parseInt(raw, 10);
       const modified_price = parseFloat(editablePrice);
-      if (isNaN(armateur_id) || isNaN(modified_price)) {
-        Alert.alert('Erreur de validation', 'Vérifiez les champs saisis !');
+      if (!editablePrice.trim() || isNaN(modified_price) || modified_price <= 0) {
+        Alert.alert(
+          'Erreur de validation',
+          'Le prix doit être un nombre supérieur à 0'
+        );
         return;
       }
 

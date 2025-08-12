@@ -1,4 +1,3 @@
-// src/components/ChooseRoleView.tsx
 import React from 'react';
 import {
   View, Text, TouchableOpacity, StyleSheet
@@ -6,8 +5,8 @@ import {
 import Ionicons from 'react-native-vector-icons/Ionicons';
 
 interface Props {
-  selectedRole: 'agent' | 'client' | null;
-  handleSelect: (role: 'agent' | 'client') => void;
+  selectedRole: 'agent' | 'armateur' | null;
+  handleSelect: (role: 'agent' | 'armateur') => void;
   handleNext: () => void;
   goBack: () => void;
 }
@@ -38,9 +37,9 @@ export default function ChooseRoleView({
         <TouchableOpacity
           style={[
             styles.roleButton,
-            selectedRole === 'client' ? styles.selectedButton : styles.unselectedButton
+            selectedRole === 'armateur' ? styles.selectedButton : styles.unselectedButton
           ]}
-          onPress={() => handleSelect('client')}
+          onPress={() => handleSelect('armateur')}
         >
           <Text style={styles.roleButtonText}>Armateur</Text>
         </TouchableOpacity>

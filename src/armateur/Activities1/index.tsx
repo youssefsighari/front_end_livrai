@@ -1,10 +1,9 @@
-// agent/Activities1/index.tsx
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 
-import PendingScreen   from './screens/PendingScreen';
+import PendingScreen from './screens/PendingScreen';
 import HandshakeScreen from './screens/HandshakeScreen';
-import NewScreen       from './screens/NewScreen';
+import NewScreen from './screens/NewScreen';
 
 type ScreenKey = 'Pending' | 'Handshake' | 'New';
 const filters = ['Pending', 'Handshake', 'New'] as const;
@@ -14,16 +13,16 @@ export default function AgentActivities() {
 
   const renderScreen = () => {
     switch (screen) {
-      case 'Pending':   return <PendingScreen />;
+      case 'Pending': return <PendingScreen />;
       case 'Handshake': return <HandshakeScreen />;
-      case 'New':       return <NewScreen />;
+      case 'New': return <NewScreen />;
     }
   };
 
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <Text style={styles.headerTitle}>Agent Activities</Text>
+        <Text style={styles.headerTitle}>My Activities</Text>
       </View>
       <View style={styles.filterWrapper}>
         {filters.map(f => {

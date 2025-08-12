@@ -25,7 +25,7 @@ export default function ConversationsList() {
       }
       const userId = Number(storedId);
       const response = await axios.get(
-        `http://192.168.1.25:3000/api/conversations/user/${userId}`
+        `http://192.168.100.180:3000/api/conversations/user/${userId}`
       );
       setConversations(response.data);
 
@@ -92,6 +92,9 @@ export default function ConversationsList() {
 
   return (
     <View style={styles.container}>
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Conversations</Text>
+      </View>
       <FlatList
         data={conversations}
         keyExtractor={(item) => item.id.toString()}
@@ -105,6 +108,20 @@ export default function ConversationsList() {
 }
 
 const styles = StyleSheet.create({
+   header: {
+    backgroundColor: '#005fa3',
+    paddingTop: 25,
+    paddingBottom: 20,
+    paddingHorizontal: 20,
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+    alignItems: 'center',
+  },
+  headerTitle: {
+    color: '#fff',
+    fontSize: 22,
+    fontWeight: 'bold',
+  },
   container: { flex: 1, padding: 16, backgroundColor: '#fff' },
   card: {
     paddingVertical: 16,

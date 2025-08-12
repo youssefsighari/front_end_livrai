@@ -1,4 +1,3 @@
-// src/screens/ChooseRoleScreen.tsx
 import React from 'react';
 import ChooseRoleView from '../components/ChooseRoleView';
 import { useChooseRoleViewModel } from '../viewmodels/useChooseRoleViewModel';

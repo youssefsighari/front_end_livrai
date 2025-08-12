@@ -1,4 +1,3 @@
-// App.tsx
 import 'react-native-gesture-handler';
 import React, { useEffect } from 'react';
 import { NavigationContainer } from '@react-navigation/native';
@@ -8,17 +7,14 @@ import Ionicons from 'react-native-vector-icons/Ionicons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { ActivityIndicator, View, StyleSheet } from 'react-native';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
-
-// ← AJOUTS POUR FCM/NOTIF
 import messaging from '@react-native-firebase/messaging';
 import notifee, { AndroidImportance } from '@notifee/react-native';
-// FIN AJOUTS
 
 
 
 
-//import ForgotPassword from './auth/screens/ForgotPassword';
-//import OtpVerification from './auth/screens/OtpVerification';
+
+
 
 
 
@@ -44,23 +40,13 @@ import HomeScreen from './src/armateur/home/screens/HomeScreen';
 import ArmateurActivities from './src/armateur/Activities1/index';
 import ModifyOfferScreen    from './src/armateur/Activities1/screens/ModifyOfferScreen';
 
-
-
-
-import ClientActivities from './client/Activities';
-import AccountScreen from './client/Profil';
-
 import Activities from './src/agent/Activities'
 
 
-// écrans agent
-import AgentHome from './agent/home';
-import Profil1 from './agent/Profil1';
-import AgentActivities from './agent/Activities1/index';
-import ModifyOffer from './agent/Activities1/ModifyOffer';
-import Activities1 from './agent/Activities1/index';
 
-// écran Chat
+
+
+
 import ChatScreen from './services/ChatScreen';
 import ConversationsList from './services/ConversationsList';
 
@@ -87,14 +73,7 @@ const Tab = createBottomTabNavigator();
 // Agent specific Stack
 const AgentStack = createStackNavigator();
 
-function AgentStackScreen() {
-  return (
-    <AgentStack.Navigator screenOptions={{ headerShown: false }}>
-      <AgentStack.Screen name="AgentActivities" component={AgentActivities} />
-      <AgentStack.Screen name="AgentModifyOffer" component={ModifyOffer} />
-    </AgentStack.Navigator>
-  );
-}
+
 
 function ArmateurStackScreen() {
   return (
@@ -108,7 +87,7 @@ function ArmateurStackScreen() {
 function MainTabs() {
   const [role, setRole] = React.useState<string | null>(null);
 
-  // ─── 1) Enregistrement du token FCM & création du channel (au démarrage) ───
+  
   React.useEffect(() => {
     (async () => {
       try {
@@ -191,7 +170,7 @@ function MainTabs() {
     );
   }
 
-  if (role === 'client') {
+  if (role === 'agent') {
     return (
       <Tab.Navigator
         initialRouteName="Home"
@@ -201,7 +180,7 @@ function MainTabs() {
           tabBarIcon: ({ color, size }) => {
             let iconName = '';
             if (route.name === 'Home') iconName = 'home-outline';
-            if (route.name === 'Activité') iconName = 'basket-outline';
+            if (route.name === 'Activities') iconName = 'basket-outline';
             if (route.name === 'ConversationsList') iconName = 'chatbubble-outline';
             if (route.name === 'Account') iconName = 'person-outline';
             return <Ionicons name={iconName} size={size} color={color} />;
@@ -213,7 +192,7 @@ function MainTabs() {
         })}
       >
         <Tab.Screen name="Home" component={StepStackScreen} />
-        <Tab.Screen name="Activité" component={Activities} />
+        <Tab.Screen name="Activities" component={Activities} />
         <Tab.Screen name="ConversationsList" component={ConversationsList} />
         <Tab.Screen name="Account" component={ProfileScreen} />
       </Tab.Navigator>
@@ -231,7 +210,7 @@ function MainTabs() {
           let iconName = '';
           if (route.name === 'Home') {
             iconName = 'home-outline';
-          } else if (route.name === 'Activité') {
+          } else if (route.name === 'Activities') {
             iconName = 'basket-outline';
           } else if (route.name === 'ConversationsList') {
             iconName = 'chatbubble-outline';
@@ -247,12 +226,11 @@ function MainTabs() {
       })}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
-      <Tab.Screen name="Activité" component={ArmateurStackScreen} />
+      <Tab.Screen name="Activities" component={ArmateurStackScreen} />
       <Tab.Screen name="ConversationsList" component={ConversationsList} />
       <Tab.Screen
         name="Account"
-        component={Profil1}
-        options={{ tabBarLabel: 'Profil' }}
+        component={ProfileScreen}
       />
     </Tab.Navigator>
   );

@@ -1,4 +1,3 @@
-// src/services/handshakeService.ts
 import axios from 'axios'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
@@ -20,15 +19,15 @@ export type Offre = {
   produits: Produit[]
 }
 
-/** Récupère l’ID user depuis AsyncStorage */
+
 export async function getUserId(): Promise<string | null> {
   return AsyncStorage.getItem('user_id')
 }
 
-/** Appel API pour récupérer les offres confirmées (handshake) */
+
 export async function fetchConfirmedOffers(userId: string): Promise<Offre[]> {
   const resp = await axios.get<Offre[]>(
-    `http://192.168.1.25:3000/api/offres/mes-offres-acceptees/${userId}`
+    `http://192.168.100.180:3000/api/offres/mes-offres-acceptees/${userId}`
   )
   return resp.data.map(o => ({ ...o, produits: o.produits || [] }))
 }

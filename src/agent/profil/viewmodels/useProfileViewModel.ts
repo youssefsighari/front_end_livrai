@@ -1,4 +1,3 @@
-// src/viewmodels/useProfileViewModel.ts
 import { useState, useEffect } from 'react'
 import { Alert } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -15,7 +14,7 @@ export function useProfileViewModel() {
   const [avatarUri, setAvatarUri] = useState<string | null>(null)
   const [editingField, setEditingField] = useState<'username' | 'phone' | null>(null)
 
-  // Chargement initial des données
+
   useEffect(() => {
     (async () => {
       try {

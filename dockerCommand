@@ -1,0 +1,21 @@
+docker build -t rn-android-dev . #bulid the container 
+
+
+docker run -it --rm ` 
+-v ${PWD}:/home/developer/app `
+  -w /home/developer/app `
+  -p 8081:8081 `
+  -p 5554:5554 `
+  -p 5555:5555 `
+  rn-android-dev
+
+
+yarn start --host 0.0.0.0
+
+adb reverse tcp:8081 tcp:8081
+
+docker run --rm `
+  -v ${PWD}:/home/developer/app `
+  -w /home/developer/app `
+  rn-android-dev `
+  yarn android

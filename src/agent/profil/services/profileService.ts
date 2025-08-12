@@ -1,4 +1,4 @@
-// src/services/profileService.ts
+
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
 export type UserProfile = {
@@ -7,17 +7,16 @@ export type UserProfile = {
   avatar?: string
 }
 
-/** Récupère le token JWT */
+
 async function getToken(): Promise<string> {
   const token = await AsyncStorage.getItem('token')
   if (!token) throw new Error('Token manquant')
   return token
 }
 
-/** Charge le profil depuis l’API */
 export async function fetchProfile(): Promise<UserProfile> {
   const token = await getToken()
-  const resp = await fetch('http://192.168.1.25:3000/api/user/profile', {
+  const resp = await fetch('http://192.168.100.180:3000/api/user/profile', {
     headers: { Authorization: `Bearer ${token}` }
   })
   const data = await resp.json()
@@ -29,13 +28,13 @@ export async function fetchProfile(): Promise<UserProfile> {
   }
 }
 
-/** Mets à jour le username ou le phone */
+
 export async function patchProfileField(
   field: 'username' | 'phone',
   value: string
 ): Promise<string> {
   const token = await getToken()
-  const resp = await fetch('http://192.168.1.25:3000/api/user/profile', {
+  const resp = await fetch('http://192.168.100.180:3000/api/user/profile', {
     method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',
@@ -48,13 +47,13 @@ export async function patchProfileField(
   return data[field]
 }
 
-/** Upload de l’avatar */
+
 export async function uploadAvatar(uri: string): Promise<string> {
   const token = await getToken()
   const formData = new FormData()
   const filename = uri.split('/').pop()!
   formData.append('avatar', { uri, name: filename, type: 'image/jpeg' } as any)
-  const resp = await fetch('http://192.168.1.25:3000/api/user/avatar', {
+  const resp = await fetch('http://192.168.100.180:3000/api/user/avatar', {
     method: 'PUT',
     headers: { Authorization: `Bearer ${token}` },
     body: formData

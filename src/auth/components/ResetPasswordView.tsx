@@ -1,4 +1,4 @@
-// src/components/ResetPasswordView.tsx
+
 import React from 'react'
 import {
   View, Text, TextInput,

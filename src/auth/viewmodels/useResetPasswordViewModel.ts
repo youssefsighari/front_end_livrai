@@ -1,4 +1,3 @@
-// src/viewmodels/useResetPasswordViewModel.ts
 import { useState } from 'react'
 import { Alert } from 'react-native'
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native'

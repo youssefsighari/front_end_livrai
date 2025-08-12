@@ -16,12 +16,9 @@ GoogleSignin.configure({
   webClientId: '863480903786-1172c2ndck2btn3vtj2ur57ib63fscdj.apps.googleusercontent.com',
    offlineAccess: false,
    scopes: ['profile', 'email'],
-   // si besoin iOS :
-   // iosClientId: '…-apps.googleusercontent.com',
  });
  console.log('✅ GoogleSignin configuré globalement');
 
-// ─── Crée le channel Android dès que possible ───
 async function prepareNotificationChannel() {
   try {
     await notifee.createChannel({

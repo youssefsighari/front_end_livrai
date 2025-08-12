@@ -60,7 +60,7 @@ export default function Step1View({
             fetchDetails
             onPress={onPlaceSelected}
             query={{
-              key: 'AIzaSyDzWavfORKMrx-wTayvO86muVXU5G7EIrI',
+              key: 'AIzaSyBarz6MH2JBUXbpbe5O_7Ojr8xuwPT3xxk',
               language: 'en',
             }}
             styles={{

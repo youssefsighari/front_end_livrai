@@ -1,4 +1,3 @@
-// Step4Screen.tsx
 import React from 'react';
 import Step4View from '../components/Step4View';
 

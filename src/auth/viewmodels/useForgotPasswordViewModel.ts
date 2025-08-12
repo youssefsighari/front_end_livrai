@@ -1,4 +1,3 @@
-// src/viewmodels/useForgotPasswordViewModel.ts
 import { useState } from 'react'
 import { Alert } from 'react-native'
 import { useNavigation } from '@react-navigation/native'
@@ -9,14 +8,14 @@ import { sendOtp } from '../services/OtpService'
 export function useForgotPasswordViewModel() {
   const navigation = useNavigation<any>()
 
-  // états
+
   const [phone, setPhone] = useState<string>('')
   const [countryCode, setCountryCode] = useState<CountryCode>('TN')
   const [callingCode, setCallingCode] = useState<string>('216')
   const [pickerVisible, setPickerVisible] = useState<boolean>(false)
   const [loading, setLoading] = useState<boolean>(false)
 
-  // handlers
+
   const onSelectCountry = (c: Country) => {
     setCountryCode(c.cca2)
     setCallingCode(c.callingCode[0])

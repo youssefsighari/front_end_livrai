@@ -1,4 +1,3 @@
-// src/viewmodels/useCounterOfferViewModel.ts
 import { useState, useCallback } from 'react'
 import { useFocusEffect } from '@react-navigation/native'
 import type { CounterOffer } from '../services/counterOfferService'

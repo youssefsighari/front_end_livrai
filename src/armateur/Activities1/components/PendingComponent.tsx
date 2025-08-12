@@ -1,4 +1,3 @@
-// agent/Activities1/PendingComponent.tsx
 import React from 'react';
 import {
   View,
@@ -7,12 +6,34 @@ import {
   StyleSheet,
   TouchableOpacity,
 } from 'react-native';
+import Ionicons from 'react-native-vector-icons/Ionicons';
 import type { Offre } from '../services/pendingService';
 
 type Props = {
   offres: Offre[];
   expandedId: number | null;
   handleToggleExpand: (id: number) => void;
+};
+
+// --- helper: retourne "YYYY-MM-DD" quel que soit le format reçu ---
+const toYMD = (value: any): string => {
+  if (!value) return '-';
+  if (typeof value === 'string') {
+    const m = value.match(/^\d{4}-\d{2}-\d{2}/);
+    if (m) return m[0]; // déjà OK
+    const d = new Date(value);
+    if (!isNaN(d.getTime())) {
+      const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+    return value;
+  }
+  const d = new Date(value);
+  if (!isNaN(d.getTime())) {
+    const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 10);
+  }
+  return String(value);
 };
 
 export function PendingComponent({ offres, expandedId, handleToggleExpand }: Props) {
@@ -42,42 +63,67 @@ export function PendingComponent({ offres, expandedId, handleToggleExpand }: Pro
             {/* Ligne 1 */}
             <View style={styles.row}>
               <View style={styles.detailCard}>
-                <Text style={styles.label}>Departure</Text>
-                <Text style={styles.value}>{item.departure}</Text>
+                <View style={styles.leftPane}>
+                  <Ionicons name="basket-outline" size={18} style={styles.icon} />
+                </View>
+                <View style={styles.rightPane}>
+                  <Text style={styles.label}>Departure</Text>
+                  <Text style={styles.value}>{item.departure}</Text>
+                </View>
               </View>
-              <View style={styles.detailCard}>
-                <Text style={styles.label}>Destination</Text>
-                <Text style={styles.value}>{item.arrival}</Text>
+
+              <View style={[styles.detailCard, { marginRight: 0 }]}>
+                <View style={styles.leftPane}>
+                  <Ionicons name="navigate-outline" size={18} style={styles.icon} />
+                </View>
+                <View style={styles.rightPane}>
+                  <Text style={styles.label}>Destination</Text>
+                  <Text style={styles.value}>{item.arrival}</Text>
+                </View>
               </View>
             </View>
+
             {/* Ligne 2 */}
             <View style={styles.row}>
               <View style={styles.detailCard}>
-                <Text style={styles.label}>Livraison</Text>
-                <Text style={styles.value}>{item.delivery_date}</Text>
+                <View style={styles.leftPane}>
+                  <Ionicons name="calendar-outline" size={18} style={styles.icon} />
+                </View>
+                <View style={styles.rightPane}>
+                  <Text style={styles.label}>Livraison</Text>
+                  <Text style={styles.value}>{toYMD(item.delivery_date)}</Text>
+                </View>
               </View>
-              <View style={styles.detailCard}>
-                <Text style={styles.label}>Total Distance</Text>
-                <Text style={styles.value}>{item.total_distance} Km</Text>
+
+              <View style={[styles.detailCard, { marginRight: 0 }]}>
+                <View style={styles.leftPane}>
+                  <Ionicons name="swap-horizontal-outline" size={18} style={styles.icon} />
+                </View>
+                <View style={styles.rightPane}>
+                  <Text style={styles.label}>Total Distance</Text>
+                  <Text style={styles.value}>{item.total_distance} Km</Text>
+                </View>
               </View>
             </View>
+
             {/* Ligne 3 : Price */}
             <View style={styles.row}>
-              <View style={styles.detailCard}>
-                <View style={styles.priceContent}>
-                  <Text style={styles.priceIcon}>💰</Text>
-                  <View style={{ marginLeft: 8 }}>
-                    <Text style={styles.label}>Price</Text>
-                    <Text style={styles.value}>
-                      {item.view_status === 'pending' && (item as any).modified_price
-                        ? `${(item as any).modified_price} €`
-                        : `${item.price} €`}
-                    </Text>
-                  </View>
+              <View style={styles.priceCard}>
+                <View style={styles.leftPanePrice}>
+                  <Ionicons name="cash-outline" size={18} style={styles.iconPrice} />
+                </View>
+                <View style={styles.rightPanePrice}>
+                  <Text style={styles.label}>Price</Text>
+                  <Text style={styles.value}>
+                    {item.view_status === 'pending' && (item as any).modified_price
+                      ? `${(item as any).modified_price} €`
+                      : `${item.price} €`}
+                  </Text>
                 </View>
               </View>
               <View style={styles.detailCardInvisible} />
             </View>
+
             {/* Produits */}
             {item.produits && item.produits.length > 0 && (
               <View style={{ marginTop: 10 }}>
@@ -114,56 +160,113 @@ export function PendingComponent({ offres, expandedId, handleToggleExpand }: Pro
   );
 }
 
+/** Palette VERTE (verte & blanche) */
+const COLOR_CARD_BG = '#ECFDF5';   // vert 50 – fond de case
+const COLOR_LEFT_BG = '#D1FAE5';   // vert 100 – bande gauche
+const COLOR_BORDER  = '#A7F3D0';   // vert 200 – bordure
+const COLOR_ICON    = '#059669';   // vert 600 – icône
+
+const COLOR_LABEL   = '#111827';
+const COLOR_VALUE   = '#6B7280';
+
 const styles = StyleSheet.create({
-  container:       { flex: 1, backgroundColor: '#fff' },
-  card:            {
-                     backgroundColor: '#fff',
-                     borderRadius: 12,
-                     padding: 16,
-                     marginBottom: 12,
-                     borderWidth: 1,
-                     borderColor: '#eee',
-                     shadowColor: '#000',
-                     shadowOpacity: 0.05,
-                     shadowRadius: 4,
-                     shadowOffset: { width: 0, height: 2 },
-                     elevation: 2,
-                   },
-  orderId:         { color: '#0077cc', fontWeight: 'bold', fontSize: 14, flex: 1 },
-  routeContainer:  { flex: 2.5, alignItems: 'center', justifyContent: 'center' },
-  city:            { fontWeight: 'bold', fontSize: 14, color: '#000' },
-  arrow:           { fontSize: 12, color: '#777', marginVertical: 4 },
+  /* carte + header: inchangés */
+  container: { flex: 1, backgroundColor: '#fff' },
+  card: {
+    backgroundColor: '#fff',
+    borderRadius: 12,
+    padding: 16,
+    marginBottom: 12,
+    borderWidth: 1,
+    borderColor: '#eee',
+    shadowColor: '#000',
+    shadowOpacity: 0.05,
+    shadowRadius: 4,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 2,
+  },
+  orderId: { color: '#0077cc', fontWeight: 'bold', fontSize: 14, flex: 1 },
+  routeContainer: { flex: 2.5, alignItems: 'center', justifyContent: 'center' },
+  city: { fontWeight: 'bold', fontSize: 14, color: '#000' },
+  arrow: { fontSize: 12, color: '#777', marginVertical: 4 },
   statusContainer: { marginLeft: 8 },
-  statusBadge:     {
-                     backgroundColor: '#FFA500',
-                     color: 'white',
-                     fontSize: 14,
-                     fontWeight: 'bold',
-                     paddingHorizontal: 8,
-                     paddingVertical: 4,
-                     borderRadius: 8,
-                   },
-  detailsGrid:     { marginTop: 10 },
-  row:             {
-                     flexDirection: 'row',
-                     justifyContent: 'space-between',
-                     marginBottom: 10,
-                   },
-  detailCard:      {
-                     flex: 1,
-                     backgroundColor: '#e7f7ed',
-                     padding: 10,
-                     marginRight: 8,
-                     borderRadius: 8,
-                     alignItems: 'center',
-                   },
+  statusBadge: {
+    backgroundColor: '#FFA500',
+    color: 'white',
+    fontSize: 14,
+    fontWeight: 'bold',
+    paddingHorizontal: 8,
+    paddingVertical: 4,
+    borderRadius: 8,
+  },
+
+  detailsGrid: { marginTop: 10 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
+
+  /** ----- Cases internes (vertes, deux parties + icônes) ----- */
+  detailCard: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    backgroundColor: COLOR_CARD_BG,
+    borderRadius: 12,
+    marginRight: 8,
+    borderWidth: 1,
+    borderColor: COLOR_BORDER,
+    overflow: 'hidden',
+    minHeight: 50,
+  },
+  leftPane: {
+    width: 46,
+    backgroundColor: COLOR_LEFT_BG,
+    borderRightWidth: 1,
+    borderRightColor: COLOR_BORDER,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rightPane: {
+    flex: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    justifyContent: 'center',
+  },
+  icon: { color: COLOR_ICON },
+
+  /** ----- Case prix (même palette) ----- */
+  priceCard: {
+    flex: 1,
+    flexDirection: 'row',
+    alignItems: 'stretch',
+    backgroundColor: COLOR_CARD_BG,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: COLOR_BORDER,
+    overflow: 'hidden',
+    minHeight: 50,
+  },
+  leftPanePrice: {
+    width: 46,
+    backgroundColor: COLOR_LEFT_BG,
+    borderRightWidth: 1,
+    borderRightColor: COLOR_BORDER,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rightPanePrice: {
+    flex: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    justifyContent: 'center',
+  },
+  iconPrice: { color: COLOR_ICON },
+
+  /** divers */
   detailCardInvisible: { flex: 1 },
-  label:           { fontWeight: 'bold', color: '#555', marginBottom: 4 },
-  value:           { color: '#000' },
-  productsTitle:   { fontWeight: 'bold', fontSize: 14, color: '#0077b6', marginBottom: 8 },
-  productCard:     { backgroundColor: '#eaf4f8', borderRadius: 8, padding: 8, marginBottom: 6 },
-  productText:     { fontSize: 13, color: '#333' },
-  priceContent:    { flexDirection: 'row', alignItems: 'center', justifyContent: 'center' },
-  priceIcon:       { fontSize: 24 },
-  emptyText:       { textAlign: 'center', marginTop: 40, fontSize: 16, color: '#999' },
+  label: { fontWeight: '800', color: COLOR_LABEL, fontSize: 13, marginBottom: 2 },
+  value: { color: COLOR_VALUE, fontSize: 12 },
+  productsTitle: { fontWeight: 'bold', fontSize: 14, color: '#059669', marginBottom: 8 },
+  productCard: { backgroundColor: '#ECFDF5', borderRadius: 8, padding: 8, marginBottom: 6 },
+  productText: { fontSize: 13, color: '#333' },
+
+  emptyText: { textAlign: 'center', marginTop: 40, fontSize: 16, color: '#999' },
 });

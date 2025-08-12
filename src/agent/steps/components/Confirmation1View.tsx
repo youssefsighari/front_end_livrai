@@ -1,4 +1,3 @@
-// Confirmation1View.tsx
 import React from 'react';
 import {
   View,

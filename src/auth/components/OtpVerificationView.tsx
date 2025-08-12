@@ -1,4 +1,3 @@
-// src/components/OtpVerificationView.tsx
 import React, { useRef } from 'react'
 import {
   View,

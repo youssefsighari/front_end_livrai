@@ -7,27 +7,27 @@ import type { RootStackParamList } from '../../../../types';
 
 export type Coordinates = { latitude: number; longitude: number };
 
-type Step3NavProp   = StackNavigationProp<RootStackParamList, 'Step3'>;
-type Step3RouteProp = RouteProp<RootStackParamList,   'Step3'>;
+type Step3NavProp = StackNavigationProp<RootStackParamList, 'Step3'>;
+type Step3RouteProp = RouteProp<RootStackParamList, 'Step3'>;
 
 const GOOGLE_API_KEY = 'AIzaSyDzWavfORKMrx-wTayvO86muVXU5G7EIrI';
 
 export function useStep3ViewModel() {
-  const navigation  = useNavigation<Step3NavProp>();
-  const route       = useRoute<Step3RouteProp>();
+  const navigation = useNavigation<Step3NavProp>();
+  const route = useRoute<Step3RouteProp>();
   const { departure, departureCoord, arrival, arrivalCoord } = route.params;
 
-  const mapRef       = useRef<any>(null);
+  const mapRef = useRef<any>(null);
   const bottomSheetY = useRef(new Animated.Value(0)).current;
 
-  const [fromMarker,    setFromMarker]    = useState<Coordinates | null>(null);
-  const [toMarker,      setToMarker]      = useState<Coordinates | null>(null);
-  const [routeCoords,   setRouteCoords]   = useState<Coordinates[]>([]);
-  const [distance,      setDistance]      = useState<string>('');
-  const [deliveryDate,  setDeliveryDate]  = useState<Date>(new Date());
-  const [showDatePicker,setShowDatePicker]= useState(false);
+  const [fromMarker, setFromMarker] = useState<Coordinates | null>(null);
+  const [toMarker, setToMarker] = useState<Coordinates | null>(null);
+  const [routeCoords, setRouteCoords] = useState<Coordinates[]>([]);
+  const [distance, setDistance] = useState<string>('');
+  const [deliveryDate, setDeliveryDate] = useState<Date>(new Date());
+  const [showDatePicker, setShowDatePicker] = useState(false);
 
-  const [title,    setTitle]    = useState('');
+  const [title, setTitle] = useState('');
   const [category, setCategory] = useState('');
   const [products, setProducts] = useState<{ label: string; quantity: number }[]>([
     { label: '', quantity: 1 },
@@ -125,23 +125,25 @@ export function useStep3ViewModel() {
     }
   }, []);
 
-  const handleAddProduct     = () => setProducts([...products, { label: '', quantity: 1 }]);
-  const handleLabelChange    = (i: number, v: string) => {
+  const handleAddProduct = () => setProducts([...products, { label: '', quantity: 1 }]);
+  const handleLabelChange = (i: number, v: string) => {
     const tmp = [...products]; tmp[i].label = v; setProducts(tmp);
   };
-  const handleQtyChange      = (i: number, v: string) => {
+  const handleQtyChange = (i: number, v: string) => {
     const tmp = [...products];
     tmp[i].quantity = parseInt(v.replace(/\D/g, ''), 10) || 1;
     setProducts(tmp);
   };
-  const handleInc            = (i: number) => { const tmp = [...products]; tmp[i].quantity++; setProducts(tmp); };
-  const handleDec            = (i: number) => { const tmp = [...products]; if (tmp[i].quantity > 1) tmp[i].quantity--; setProducts(tmp); };
-  const handleRemoveProduct  = (i: number) => {
+  const handleInc = (i: number) => { const tmp = [...products]; tmp[i].quantity++; setProducts(tmp); };
+  const handleDec = (i: number) => { const tmp = [...products]; if (tmp[i].quantity > 1) tmp[i].quantity--; setProducts(tmp); };
+  const handleRemoveProduct = (i: number) => {
     Alert.alert(
-      'Supprimer ?', `Produit ${i+1}`,
-      [{ text: 'Annuler', style: 'cancel' }, { text: 'OK', onPress: () => {
-        setProducts(products.filter((_, idx) => idx !== i));
-      }}]
+      'Supprimer ?', `Produit ${i + 1}`,
+      [{ text: 'Annuler', style: 'cancel' }, {
+        text: 'OK', onPress: () => {
+          setProducts(products.filter((_, idx) => idx !== i));
+        }
+      }]
     );
   };
 

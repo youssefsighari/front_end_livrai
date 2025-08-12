@@ -1,4 +1,3 @@
-// src/viewmodels/useHomeViewModel.ts
 import { useState, useEffect, useCallback } from 'react'
 import { useFocusEffect } from '@react-navigation/native'
 import type { Offre } from '../services/homeService'

@@ -1,4 +1,3 @@
-// src/views/ModifyOfferView.tsx
 import React from 'react';
 import {
   View,
@@ -55,32 +54,32 @@ export function ModifyOfferView({ editablePrice, onChangePrice, onSubmit, onBack
 }
 
 const styles = StyleSheet.create({
-  container:       { flex: 1, backgroundColor: '#f9fafb' },
-  header:          {
-                     backgroundColor: '#005fa3',
-                     paddingTop: 25,
-                     paddingBottom: 20,
-                     paddingHorizontal: 20,
-                     flexDirection: 'row',
-                     alignItems: 'center',
-                     borderBottomLeftRadius: 20,
-                     borderBottomRightRadius: 20,
-                   },
-  backButton:      { marginRight: 10 },
-  headerContent:   { flex: 1, alignItems: 'center' },
-  headerTitle:     { color: '#fff', fontSize: 22, fontWeight: 'bold' },
-  formContainer:   { flex: 1, padding: 20, justifyContent: 'center' },
-  label:           { fontSize: 16, fontWeight: '600', color: '#1e293b', marginBottom: 8 },
-  inputWrapper:    {
-                     flexDirection: 'row',
-                     alignItems: 'center',
-                     backgroundColor: '#f1f5f9',
-                     paddingHorizontal: 15,
-                     paddingVertical: 12,
-                     borderRadius: 10,
-                     marginBottom: 20,
-                   },
-  textInput:       { flex: 1, marginLeft: 10, fontSize: 16, color: '#0f172a' },
-  button:          { backgroundColor: '#1D4ED8', paddingVertical: 14, borderRadius: 10, alignItems: 'center' },
-  buttonText:      { color: '#fff', fontWeight: 'bold', fontSize: 16 },
+  container: { flex: 1, backgroundColor: '#f9fafb' },
+  header: {
+    backgroundColor: '#005fa3',
+    paddingTop: 25,
+    paddingBottom: 20,
+    paddingHorizontal: 20,
+    flexDirection: 'row',
+    alignItems: 'center',
+    borderBottomLeftRadius: 20,
+    borderBottomRightRadius: 20,
+  },
+  backButton: { marginRight: 10 },
+  headerContent: { flex: 1, alignItems: 'center' },
+  headerTitle: { color: '#fff', fontSize: 22, fontWeight: 'bold' },
+  formContainer: { flex: 1, padding: 20, justifyContent: 'center' },
+  label: { fontSize: 16, fontWeight: '600', color: '#1e293b', marginBottom: 8 },
+  inputWrapper: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#f1f5f9',
+    paddingHorizontal: 15,
+    paddingVertical: 12,
+    borderRadius: 10,
+    marginBottom: 20,
+  },
+  textInput: { flex: 1, marginLeft: 10, fontSize: 16, color: '#0f172a' },
+  button: { backgroundColor: '#1D4ED8', paddingVertical: 14, borderRadius: 10, alignItems: 'center' },
+  buttonText: { color: '#fff', fontWeight: 'bold', fontSize: 16 },
 });

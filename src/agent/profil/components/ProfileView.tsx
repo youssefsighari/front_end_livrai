@@ -1,4 +1,3 @@
-// src/views/ProfileView.tsx
 import React from 'react'
 import {
   View,
@@ -57,12 +56,12 @@ export function ProfileView({
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
-      {/* Header */}
+      {}
       <View style={styles.header}>
         <Text style={styles.headerTitle}>My Profile</Text>
       </View>
 
-      {/* Avatar */}
+      {}
       <View style={styles.avatarWrapper}>
         {avatarUri ? (
           <Image source={{ uri: avatarUri }} style={styles.avatarImage} />
@@ -76,7 +75,7 @@ export function ProfileView({
         </TouchableOpacity>
       </View>
 
-      {/* Username Field */}
+      {}
       <View style={styles.fieldWrapper}>
         <Text style={styles.fieldLabel}>Username</Text>
         <View style={styles.field}>
@@ -107,7 +106,7 @@ export function ProfileView({
         </View>
       </View>
 
-      {/* Phone Field */}
+      {}
       <View style={styles.fieldWrapper}>
         <Text style={styles.fieldLabel}>Phone</Text>
         <View style={styles.field}>
@@ -138,7 +137,7 @@ export function ProfileView({
         </View>
       </View>
 
-      {/* Payment Method */}
+      {}
       <Text style={styles.sectionTitle}>Main Payment Method</Text>
       <TouchableOpacity
         style={[styles.radioRow, styles.centeredRow]}
@@ -152,7 +151,7 @@ export function ProfileView({
         <Text style={styles.radioLabel}>Paypal 1</Text>
       </TouchableOpacity>
 
-      {/* Add another */}
+      {}
       <TouchableOpacity
         style={[styles.addRow, styles.centeredRow]}
         onPress={() => {}}

@@ -1,4 +1,3 @@
-// Step4View.tsx
 import React from 'react';
 import {
   View,

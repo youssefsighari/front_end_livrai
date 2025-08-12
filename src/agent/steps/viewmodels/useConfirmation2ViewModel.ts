@@ -1,4 +1,4 @@
-// src/viewmodels/useConfirmation2ViewModel.ts
+
 
 import { useEffect, useCallback } from 'react';
 import { Alert, Linking } from 'react-native';
@@ -14,16 +14,16 @@ import {
 } from '../services/paymentService';
 import type { RootStackParamList } from '../../../../types';
 
-type Confirmation2NavProp   = StackNavigationProp<RootStackParamList, 'Confirmation2'>;
-type Confirmation2RouteProp = RouteProp<RootStackParamList,      'Confirmation2'>;
+type Confirmation2NavProp = StackNavigationProp<RootStackParamList, 'Confirmation2'>;
+type Confirmation2RouteProp = RouteProp<RootStackParamList, 'Confirmation2'>;
 
-// Type correspondant aux produits reçus par navigation
+
 type ParamProduit = {
   label: string;
   quantity: number;
 };
 
-/** Convertit "DD/MM/YYYY" en "YYYY-MM-DD" */
+
 const formatDateToMySQL = (dateString: string): string => {
   const [day, month, year] = dateString.split('/');
   return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
@@ -31,10 +31,10 @@ const formatDateToMySQL = (dateString: string): string => {
 
 export function useConfirmation2ViewModel() {
   const navigation = useNavigation<Confirmation2NavProp>();
-  const route      = useRoute<Confirmation2RouteProp>();
-  const { departure, arrival, distance, products, title, category } = route.params;
+  const route = useRoute<Confirmation2RouteProp>();
+  const { departure, arrival, distance, products, title, category, deliveryDate } = route.params;
 
-  // Parser les produits passés via navigation
+
   const parsedProducts: ParamProduit[] =
     typeof products === 'string'
       ? JSON.parse(products) as ParamProduit[]
@@ -69,7 +69,14 @@ export function useConfirmation2ViewModel() {
       await Linking.openURL(paypalUrl);
 
       // 2) Préparer le payload de l'offre
-      const defaultDate = formatDateToMySQL('10/05/2025');
+      const defaultDate = (() => {
+        // si la date a été choisie en Step3/Step4, on l’utilise
+        const src = deliveryDate ? new Date(deliveryDate) : new Date();
+        // normalisation en date locale -> YYYY-MM-DD
+        const local = new Date(src.getTime() - src.getTimezoneOffset() * 60000);
+        return local.toISOString().slice(0, 10);
+      })();
+
       const offrePayload: OffrePayload = {
         user_id,
         departure,
@@ -86,7 +93,7 @@ export function useConfirmation2ViewModel() {
 
       // 4) Insérer les produits associés
       const items: ServiceProduitItem[] = parsedProducts.map(p => ({
-        libelle:  p.label,
+        libelle: p.label,
         quantite: p.quantity,
       }));
       await createProduits(offreId, items);

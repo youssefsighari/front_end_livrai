@@ -1,4 +1,3 @@
-// src/viewmodels/useRegisterViewModel.ts
 import { useState } from 'react'
 import { Alert } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
@@ -9,9 +8,8 @@ import { register } from '../services/AuthService'
 
 export const useRegisterViewModel = () => {
   const nav = useNavigation<any>()
-  const { role } = useRoute<any>().params || { role: 'client' }
+  const { role } = useRoute<any>().params || { role: 'armateur' }
 
-  // états
   const [username, setUsername] = useState('')
   const [phone, setPhone] = useState('')
   const [password, setPassword] = useState('')
@@ -29,24 +27,33 @@ export const useRegisterViewModel = () => {
   }
 
   const togglePasswordVisibility = (which: 'main' | 'confirm') => {
-  if (which === 'main') {
-    setShowPassword(v => !v)
-    if (!showPassword) setTimeout(() => setShowPassword(false), 5000)
-  } else {
-    setShowConfirmPassword(v => !v)
-    if (!showConfirmPassword) setTimeout(() => setShowConfirmPassword(false), 5000)
+    if (which === 'main') {
+      setShowPassword(v => !v)
+      if (!showPassword) setTimeout(() => setShowPassword(false), 5000)
+    } else {
+      setShowConfirmPassword(v => !v)
+      if (!showConfirmPassword) setTimeout(() => setShowConfirmPassword(false), 5000)
+    }
   }
-}
-
-  
 
   const handleRegister = async () => {
     if (!username || !phone || !password || !confirmPassword) {
       return Alert.alert('Erreur', 'Veuillez remplir tous les champs')
     }
-    if (password !== confirmPassword) {
-      return Alert.alert('Erreur', 'Mots de passe différents')
+
+    // Vérification de la complexité du mot de passe
+    const passwordRegex = /^(?=.*[A-Z]).{8,}$/
+    if (!passwordRegex.test(password)) {
+      return Alert.alert(
+        'Erreur',
+        'Le mot de passe doit contenir au moins 8 caractères, dont au moins une majuscule'
+      )
     }
+
+    if (password !== confirmPassword) {
+      return Alert.alert('Erreur', 'Les mots de passe doivent être identiques')
+    }
+
     setLoading(true)
     try {
       const { token, userId } = await register(username, phone, password, role)
@@ -66,21 +73,18 @@ export const useRegisterViewModel = () => {
   }
 
   return {
-    // données & setters
     username, setUsername,
     phone, setPhone,
     password, setPassword,
     confirmPassword, setConfirmPassword,
     countryCode, callingCode,
     countryPickerVisible,
-  setCountryPickerVisible,
-  showPassword,
-  showConfirmPassword,
-    // actions
+    setCountryPickerVisible,
+    showPassword,
+    showConfirmPassword,
     onSelectCountry,
     togglePasswordVisibility,
     handleRegister,
-    // navigation auxiliaire
     goBack: () => nav.replace('WelcomeScreen'),
     goToLogin: () => nav.replace('Login'),
     loading

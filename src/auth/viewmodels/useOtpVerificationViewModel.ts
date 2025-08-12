@@ -1,4 +1,3 @@
-// src/viewmodels/useOtpVerificationViewModel.ts
 import { useState } from 'react'
 import { Alert } from 'react-native'
 import { useNavigation, useRoute, RouteProp } from '@react-navigation/native'
@@ -24,7 +23,6 @@ export function useOtpVerificationViewModel() {
       next[index] = text
       setOtp(next)
       if (text && index < 3) {
-        // le focus sera géré dans la View via refs
       }
     }
   }

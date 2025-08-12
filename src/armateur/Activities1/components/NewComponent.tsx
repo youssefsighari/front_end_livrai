@@ -1,4 +1,3 @@
-// agent/Activities/NewComponent.tsx
 import React from 'react';
 import {
   View,
@@ -17,15 +16,34 @@ type Props = {
   handleToggleExpand: (id: number) => void;
 };
 
+// --- helper: retourne "YYYY-MM-DD" quel que soit le format en entrée ---
+const toYMD = (value: any): string => {
+  if (!value) return '-';
+  if (typeof value === 'string') {
+    const m = value.match(/^\d{4}-\d{2}-\d{2}/);
+    if (m) return m[0];
+    const d = new Date(value);
+    if (!isNaN(d.getTime())) {
+      const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+      return local.toISOString().slice(0, 10);
+    }
+    return value;
+  }
+  const d = new Date(value);
+  if (!isNaN(d.getTime())) {
+    const local = new Date(d.getTime() - d.getTimezoneOffset() * 60000);
+    return local.toISOString().slice(0, 10);
+  }
+  return String(value);
+};
+
 export function NewComponent({ offres, expandedId, handleToggleExpand }: Props) {
   const navigation = useNavigation<any>();
+
   const renderItem = ({ item }: { item: Offre }) => {
     const isExpanded = item.id === expandedId;
     return (
-      <TouchableOpacity
-        style={styles.card}
-        onPress={() => handleToggleExpand(item.id)}
-      >
+      <TouchableOpacity style={styles.card} onPress={() => handleToggleExpand(item.id)}>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text style={styles.orderId}>{item.title}</Text>
           <View style={styles.routeContainer}>
@@ -37,7 +55,7 @@ export function NewComponent({ offres, expandedId, handleToggleExpand }: Props) 
             <Text
               style={[
                 styles.statusBadge,
-                item.view_status === 'new' ? styles.newBadge : styles.pendingBadge
+                item.view_status === 'new' ? styles.newBadge : styles.pendingBadge,
               ]}
             >
               {item.view_status === 'new' ? 'New' : 'Pending'}
@@ -47,26 +65,53 @@ export function NewComponent({ offres, expandedId, handleToggleExpand }: Props) 
 
         {isExpanded && (
           <View style={styles.detailsGrid}>
+            {/* Ligne 1 */}
             <View style={styles.row}>
               <View style={styles.detailCard}>
-                <Text style={styles.label}>Departure</Text>
-                <Text style={styles.value}>{item.departure}</Text>
+                <View style={styles.leftPane}>
+                  <Ionicons name="basket-outline" size={18} style={styles.icon} />
+                </View>
+                <View style={styles.rightPane}>
+                  <Text style={styles.label}>Departure</Text>
+                  <Text style={styles.value}>{item.departure}</Text>
+                </View>
               </View>
-              <View style={styles.detailCard}>
-                <Text style={styles.label}>Destination</Text>
-                <Text style={styles.value}>{item.arrival}</Text>
+
+              <View style={[styles.detailCard, { marginRight: 0 }]}>
+                <View style={styles.leftPane}>
+                  <Ionicons name="navigate-outline" size={18} style={styles.icon} />
+                </View>
+                <View style={styles.rightPane}>
+                  <Text style={styles.label}>Destination</Text>
+                  <Text style={styles.value}>{item.arrival}</Text>
+                </View>
               </View>
             </View>
+
+            {/* Ligne 2 */}
             <View style={styles.row}>
               <View style={styles.detailCard}>
-                <Text style={styles.label}>Livraison</Text>
-                <Text style={styles.value}>{item.delivery_date}</Text>
+                <View style={styles.leftPane}>
+                  <Ionicons name="calendar-outline" size={18} style={styles.icon} />
+                </View>
+                <View style={styles.rightPane}>
+                  <Text style={styles.label}>Livraison</Text>
+                  <Text style={styles.value}>{toYMD(item.delivery_date)}</Text>
+                </View>
               </View>
-              <View style={styles.detailCard}>
-                <Text style={styles.label}>Total Distance</Text>
-                <Text style={styles.value}>{item.total_distance} Km</Text>
+
+              <View style={[styles.detailCard, { marginRight: 0 }]}>
+                <View style={styles.leftPane}>
+                  <Ionicons name="swap-horizontal-outline" size={18} style={styles.icon} />
+                </View>
+                <View style={styles.rightPane}>
+                  <Text style={styles.label}>Total Distance</Text>
+                  <Text style={styles.value}>{item.total_distance} Km</Text>
+                </View>
               </View>
             </View>
+
+            {/* Produits */}
             {item.produits && item.produits.length > 0 && (
               <View style={{ marginTop: 10 }}>
                 <Text style={styles.productsTitle}>Produits :</Text>
@@ -79,6 +124,8 @@ export function NewComponent({ offres, expandedId, handleToggleExpand }: Props) 
                 ))}
               </View>
             )}
+
+            {/* Bouton */}
             <View style={styles.buttonRow}>
               <TouchableOpacity
                 style={styles.modifyButton}
@@ -88,7 +135,7 @@ export function NewComponent({ offres, expandedId, handleToggleExpand }: Props) 
                     price: item.price ?? 0,
                     departure: item.departure,
                     arrival: item.arrival,
-                    delivery_date: item.delivery_date,
+                    delivery_date: toYMD(item.delivery_date),
                     total_distance: item.total_distance,
                     from: 'AgentNew',
                   })
@@ -110,19 +157,22 @@ export function NewComponent({ offres, expandedId, handleToggleExpand }: Props) 
         keyExtractor={i => i.id.toString()}
         renderItem={renderItem}
         contentContainerStyle={{ padding: 16, paddingBottom: 80 }}
-        ListEmptyComponent={
-          <Text style={styles.emptyText}>Aucune offre disponible</Text>
-        }
+        ListEmptyComponent={<Text style={styles.emptyText}>Aucune offre disponible</Text>}
       />
     </View>
   );
 }
 
+/** Palette violette (lavande) */
+const COLOR_CARD_BG = '#F5F3FF';   // fond de case
+const COLOR_LEFT_BG = '#EDE9FE';   // bande gauche
+const COLOR_BORDER  = '#DDD6FE';   // bordure
+const COLOR_ICON    = '#6D28D9';   // icône
+
 const styles = StyleSheet.create({
-  label:           { fontWeight: 'bold', color: '#555', marginBottom: 4 },
-  value:           { color: '#000' },
-  container:       { flex: 1, backgroundColor: '#fff' },
-  card:            {
+  /* header et carte: inchangés */
+  container: { flex: 1, backgroundColor: '#fff' },
+  card: {
     backgroundColor: '#fff',
     borderRadius: 12,
     padding: 16,
@@ -135,12 +185,12 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 2,
   },
-  orderId:         { color: '#0077cc', fontWeight: 'bold', fontSize: 14, flex: 1 },
-  routeContainer:  { flex: 2.5, alignItems: 'center', justifyContent: 'center' },
-  city:            { fontWeight: 'bold', fontSize: 14, color: '#000' },
-  arrow:           { fontSize: 12, color: '#777', marginVertical: 4 },
+  orderId: { color: '#0077cc', fontWeight: 'bold', fontSize: 14, flex: 1 },
+  routeContainer: { flex: 2.5, alignItems: 'center', justifyContent: 'center' },
+  city: { fontWeight: 'bold', fontSize: 14, color: '#000' },
+  arrow: { fontSize: 12, color: '#777', marginVertical: 4 },
   statusContainer: { marginLeft: 8 },
-  statusBadge:     {
+  statusBadge: {
     color: 'white',
     fontSize: 14,
     fontWeight: 'bold',
@@ -148,35 +198,59 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRadius: 8,
   },
-  newBadge:        { backgroundColor: '#D946EF' },
-  pendingBadge:    { backgroundColor: '#FFA500' },
-  detailsGrid:     { marginTop: 10 },
-  row:             {
+  newBadge: { backgroundColor: '#D946EF' },
+  pendingBadge: { backgroundColor: '#FFA500' },
+
+  detailsGrid: { marginTop: 10 },
+  row: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
+
+  /** --- CASES en 2 parties (icône + texte) --- */
+  detailCard: {
+    flex: 1,
     flexDirection: 'row',
-    justifyContent: 'space-between',
-    marginBottom: 10,
-  },
-  detailCard:      {
-    flex: 1,
-    backgroundColor: '#e7f7ed',
-    padding: 10,
+    alignItems: 'stretch',
+    backgroundColor: COLOR_CARD_BG,
+    borderRadius: 12,
     marginRight: 8,
-    borderRadius: 8,
-    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: COLOR_BORDER,
+    overflow: 'hidden',
+    minHeight: 50,
   },
-  productsTitle:   { fontWeight: 'bold', fontSize: 14, color: '#0077b6', marginBottom: 8 },
-  productCard:     { backgroundColor: '#eaf4f8', borderRadius: 8, padding: 8, marginBottom: 6 },
-  productText:     { fontSize: 13, color: '#333' },
-  buttonRow:       { flexDirection: 'row', marginTop: 12, borderRadius: 8, overflow: 'hidden' },
-  modifyButton:    {
+  leftPane: {
+    width: 46,
+    backgroundColor: COLOR_LEFT_BG,
+    borderRightWidth: 1,
+    borderRightColor: COLOR_BORDER,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  rightPane: {
     flex: 1,
-    backgroundColor: '#d0e8f9',
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    justifyContent: 'center',
+  },
+  icon: { color: COLOR_ICON },
+
+  /* produits + bouton (inchangés) */
+  label: { fontWeight: 'bold', color: '#111827', marginBottom: 4, fontSize: 13 },
+  value: { color: '#6B7280', fontSize: 12 },
+  productsTitle: { fontWeight: 'bold', fontSize: 14, color: '#7C3AED', marginBottom: 8 },
+  productCard: { backgroundColor: '#EEF2FF', borderRadius: 8, padding: 8, marginBottom: 6 },
+  productText: { fontSize: 13, color: '#333' },
+
+  buttonRow: { flexDirection: 'row', marginTop: 12, borderRadius: 8, overflow: 'hidden' },
+  modifyButton: {
+    flex: 1,
+    backgroundColor: '#EDE9FE',
     paddingVertical: 12,
     alignItems: 'center',
     justifyContent: 'center',
     borderLeftWidth: 1,
-    borderLeftColor: '#ccc',
+    borderLeftColor: '#DDD6FE',
   },
-  modifyText:      { color: '#3498db', fontWeight: 'bold', fontSize: 14 },
-  emptyText:       { textAlign: 'center', marginTop: 40, fontSize: 16, color: '#999' },
+  modifyText: { color: '#6D28D9', fontWeight: 'bold', fontSize: 14 },
+
+  emptyText: { textAlign: 'center', marginTop: 40, fontSize: 16, color: '#999' },
 });

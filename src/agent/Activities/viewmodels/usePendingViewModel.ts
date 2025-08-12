@@ -1,4 +1,3 @@
-// src/viewmodels/usePendingViewModel.ts
 import { useState, useCallback } from 'react'
 import { useFocusEffect } from '@react-navigation/native'
 import type { Offre } from '../services/pendingService'

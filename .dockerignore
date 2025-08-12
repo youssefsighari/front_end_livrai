@@ -1,0 +1,18 @@
+# ignorer les dépendances JS
+node_modules
+
+# ne PAS ignorer Android natif – on a besoin du dossier complet
+# android/     ← supprimée
+
+# on peut exclure les caches Gradle et sorties de build
+android/.gradle/
+android/app/build/
+
+# iOS si inutile
+ios/
+
+# Git et logs
+.git
+.gitignore
+npm-debug.log
+yarn-error.log

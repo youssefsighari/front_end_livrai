@@ -1,4 +1,3 @@
-// Confirmation3View.tsx
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { useConfirmation3ViewModel } from '../viewmodels/useConfirmation3ViewModel';

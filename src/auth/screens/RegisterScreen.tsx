@@ -1,4 +1,3 @@
-// src/screens/RegisterScreen.tsx
 import React from 'react';
 import RegisterView from '../components/RegisterView';
 import { useRegisterViewModel } from '../viewmodels/useRegisterViewModel';

@@ -1,4 +1,3 @@
-// src/services/modifyOfferService.ts
 import axios from 'axios';
 
 export type CounterOfferParams = {
@@ -7,7 +6,7 @@ export type CounterOfferParams = {
   modified_price: number;
 };
 
-const API_URL = 'http://192.168.1.25:3000/api/contre-offres';
+const API_URL = 'http://192.168.100.180:3000/api/contre-offres';
 
 export function postCounterOffer(params: CounterOfferParams) {
   return axios.post(API_URL, params);

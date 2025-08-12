@@ -1,6 +1,5 @@
-// src/services/OtpService.ts
 export const sendOtp = async (phone: string) => {
-  const resp = await fetch('http://192.168.1.25:3000/api/otp/send-otp', {
+  const resp = await fetch('http://192.168.1.83:3000/api/otp/send-otp', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ phone }),
@@ -11,9 +10,9 @@ export const sendOtp = async (phone: string) => {
 }
 
 
-// src/services/OtpService.ts
+
 export const verifyOtp = async (phone: string, code: string) => {
-  const resp = await fetch('http://192.168.1.25:3000/api/otp/verify-otp', {
+  const resp = await fetch('http://192.168.1.83:3000/api/otp/verify-otp', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ phone, otp: code }),
@@ -26,7 +25,7 @@ export const verifyOtp = async (phone: string, code: string) => {
 
 
 export const resetPassword = async (phone: string, newPassword: string) => {
-  const resp = await fetch('http://192.168.1.25:3000/api/otp/reset-password', {
+  const resp = await fetch('http://192.168.1.83:3000/api/otp/reset-password', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ phone, newPassword }),

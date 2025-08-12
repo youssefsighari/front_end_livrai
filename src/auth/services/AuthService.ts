@@ -1,6 +1,5 @@
-// src/services/AuthService.ts
 export const login = async (phone: string, password: string) => {
-  const resp = await fetch('http://192.168.1.25:3000/api/auth/login', {
+  const resp = await fetch('http://192.168.100.180:3000/api/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ phone, password }),
@@ -17,7 +16,7 @@ export const register = async (
   password: string,
   role: string
 ) => {
-  const resp = await fetch('http://192.168.1.25:3000/api/auth/register', {
+  const resp = await fetch('http://192.168.100.180:3000/api/auth/register', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ username, phone, password, role }),

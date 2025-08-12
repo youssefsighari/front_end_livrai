@@ -1,4 +1,3 @@
-// agent/Activities1/usePendingViewModel.ts
 import { useEffect, useState } from 'react';
 import { fetchPendingOffers, Offre } from '../services/pendingService';
 
